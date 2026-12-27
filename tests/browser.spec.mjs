@@ -179,6 +179,8 @@ test('an unrun experiment reports missing observations instead of zero errors', 
 
 test('the single-photon lesson shows correct probabilities without adding pad bits', async ({ page }) => {
   await page.goto('/');
+  await page.locator('.manual-details > summary').click();
+  await page.locator('#physics-details > summary').click();
   await page.locator('#manual-alice-bit').selectOption('1');
   await page.locator('#manual-alice-basis').selectOption('1');
   await page.locator('#manual-bob-basis').selectOption('1');
@@ -222,6 +224,7 @@ test('twenty repeated batches and A/B comparisons are captured in a local JSON r
   await page.locator('#experiment-seed').fill('qa-run-a');
   await page.locator('#new-run').click();
   await page.locator('#finish-run').click();
+  await page.locator('.comparison-details > summary').click();
   await page.locator('#save-run-a').click();
   await page.locator('#experiment-seed').fill('qa-run-b');
   await setRange(page, '#noise-rate', 4);

@@ -146,7 +146,7 @@ Reports exclude raw key arrays, ciphertext, and message text. No report or messa
 
 ## Hosting
 
-The repository includes a manual **Deploy Quantum Link** workflow. To use GitHub Pages, select GitHub Actions as the repository's Pages source, then run that workflow. The deployment packages only the static application assets.
+The repository includes a manual **Publish Quantum Link to Pages** workflow. To use GitHub Pages, select GitHub Actions as the repository's Pages source, then run that workflow. The deployment packages only the static application assets.
 
 Saving source and passing checks do not themselves publish a live site. The workflow is manual so that deployment is a distinct action.
 
