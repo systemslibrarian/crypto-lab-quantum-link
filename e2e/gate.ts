@@ -124,7 +124,7 @@ export async function boot(page: Page, theme: 'dark' | 'light' = 'dark'): Promis
   await assertSingleBanner(page);
   await assertListSemantics(page);
   await expect(page.locator('main')).toHaveCount(1);
-  await expect(page.getByRole('tab')).toHaveCount(6);
+  await expect(page.getByRole('tab')).toHaveCount(7);
   await expect(page.locator('a.cl-skip-link')).toHaveAttribute('href', '#app');
   await expect(page.locator('#app')).toHaveCount(1);
   await expect(page.locator('#view-full')).not.toBeChecked();
@@ -135,7 +135,7 @@ export async function boot(page: Page, theme: 'dark' | 'light' = 'dark'): Promis
   for (const control of ['#manual-alice-bit', '#manual-alice-basis', '#manual-bob-basis']) {
     await expect(page.locator(control)).toBeVisible();
   }
-  for (const name of ['experiment', 'evidence', 'reconcile', 'key', 'message']) {
+  for (const name of ['experiment', 'evidence', 'reconcile', 'key', 'eve', 'message']) {
     await expect(page.locator('#panel-' + name)).toBeHidden();
   }
   await expect(page.locator(
@@ -554,10 +554,26 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await page.locator('#send-message').click();
   await expect(page.locator('#mission-deliver')).toHaveAttribute('data-complete', 'true');
   await scanAt('message delivered and pad budget consumed');
+  await page.locator('#flip-ciphertext').click();
+  await expect(page.locator('#delivery-verdict')).toHaveText('DELIVERED, AND ALTERED');
+  await expect(page.locator('#alteration-explanation')).toBeVisible();
+  await scanAt('ciphertext altered in transit with all existing checks still passing');
+
+  await openStage(page, 'eve');
+  await page.locator('#run-eve-pair').click();
+  await expect(page.locator('#eve-run-status')).toContainText('Both links completed the real pipeline');
+  await page.locator('#prediction-full-eve').selectOption('25');
+  await page.locator('#prediction-five-qber').selectOption('cannot');
+  await page.locator('#check-eve-predictions').click();
+  await page.locator('#eve-guess-0').check();
+  await scanAt('Eve comparison with predictions checked and identity still hidden');
+  await page.locator('#reveal-eve').click();
+  await expect(page.locator('#eve-notebook')).toHaveAttribute('open', '');
+  await scanAt('Eve identity and instructor notebook revealed after committed guess');
 
   await page.locator('#view-full').check();
-  await expect(page.locator('[role="tabpanel"]:visible')).toHaveCount(6);
+  await expect(page.locator('[role="tabpanel"]:visible')).toHaveCount(7);
   await openDisclosures(page);
   await expect(page.locator('details:not([open]) > summary:visible')).toHaveCount(0);
-  await scanAt('all six stages and all disclosures open through their real controls');
+  await scanAt('all seven stages and all disclosures open through their real controls');
 }

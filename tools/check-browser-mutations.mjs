@@ -38,6 +38,15 @@ const mutations = [
     finding: /public replay seed|real secrecy/,
   },
   {
+    id: 'altered-message-warning-removed',
+    file: 'src/main.ts',
+    before: "text('alteration-explanation','This one-time pad does not detect changes. Every check it performs still passes because none checks integrity. The altered plaintext is delivered with no warning from the encryption scheme.');",
+    after: "text('alteration-explanation','');",
+    spec: 'e2e/claims.spec.ts',
+    title: 'flipping one ciphertext bit delivers altered plaintext while every delivery check still passes',
+    finding: /This one-time pad does not detect changes/,
+  },
+  {
     id: 'unchanged-settings-guard-removed',
     file: 'src/main.ts',
     before: '  if (next===lastInputs) return;',

@@ -29,6 +29,7 @@ test('the first screen exposes starting actions, manual choices and reviewed rea
   );
   expect(dois).toEqual([
     'https://doi.org/10.26421/qic15.5-6-6',
+    'https://doi.org/10.1103/PhysRevApplied.20.064040',
     'https://doi.org/10.1038/ncomms1631',
     'https://doi.org/10.1117/12.664114',
   ]);
@@ -167,6 +168,28 @@ test('a successful extraction still visibly disclaims secrecy of public-seed out
   await expect(page.locator('#panel-message')).toContainText(/provides no real confidentiality/i);
 });
 
+test('flipping one ciphertext bit delivers altered plaintext while every delivery check still passes', async ({ page }) => {
+  await preparePad(page);
+  await page.locator('#send-message').click();
+  await expect(page.locator('#delivery-verdict')).toHaveText('DELIVERED, UNALTERED');
+  await expect(page.locator('#recovered-output')).toHaveText('GOD IS LOVE');
+  const originalCiphertext = await page.locator('#ciphertext-output').innerText();
+  const passingChecks = 'PASS · key agreement confirmed earlier. PASS · exact pad length. PASS · Bob’s decryption completed.';
+  await expect(page.locator('#message-checks')).toHaveText(passingChecks);
+  await expect(page.locator('#flip-ciphertext')).toBeEnabled();
+
+  await page.locator('#flip-ciphertext').click();
+  await expect(page.locator('#ciphertext-output')).not.toHaveText(originalCiphertext);
+  // Flipping bit zero changes the first plaintext byte from G (0x47) to F (0x46).
+  await expect(page.locator('#recovered-output')).toHaveText('FOD IS LOVE');
+  await expect(page.locator('#message-checks')).toHaveText(passingChecks);
+  await expect(page.locator('#delivery-verdict')).toHaveText('DELIVERED, AND ALTERED');
+  await expect(page.locator('#alteration-explanation')).toBeVisible();
+  await expect(page.locator('#alteration-explanation')).toContainText('This one-time pad does not detect changes.');
+  await expect(page.locator('#alteration-explanation')).toContainText('Every check it performs still passes because none checks integrity.');
+  await expect(page.locator('#flip-ciphertext')).toBeDisabled();
+});
+
 test('unchanged controls preserve evidence while real changes retire it with an explanation', async ({ page }) => {
   await preparePad(page);
   await page.locator('#send-message').click();
@@ -234,11 +257,11 @@ test('all-stages view is opt-in and hidden panels return to being genuinely hidd
   await openStage(page, 'key');
   await expect(page.locator('[role="tabpanel"]:visible')).toHaveCount(1);
   await page.locator('#view-full').check();
-  await expect(page.locator('[role="tabpanel"]:visible')).toHaveCount(6);
+  await expect(page.locator('[role="tabpanel"]:visible')).toHaveCount(7);
   await page.locator('#view-full').uncheck();
   await expect(page.locator('[role="tabpanel"]:visible')).toHaveCount(1);
   await expect(page.locator('#panel-key')).toBeVisible();
-  for (const stage of ['photon', 'experiment', 'evidence', 'reconcile', 'message']) {
+  for (const stage of ['photon', 'experiment', 'evidence', 'reconcile', 'eve', 'message']) {
     await expect(page.locator('#panel-' + stage)).toBeHidden();
   }
 });

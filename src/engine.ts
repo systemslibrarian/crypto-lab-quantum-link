@@ -6,7 +6,8 @@
  * This seeded classical model supplies no real secrecy or physical validation.
  */
 import { seededRng, measurePolarization, wilsonInterval, createOtpState, encryptOtp, decryptOtp } from '../engine.mjs';
-import { measurePhoton } from './channel';
+import { measurePhoton, transmitPhoton } from './channel';
+import type { PhotonChannel } from './channel';
 import type { Rng, PhotonEvent, FiniteConfig, FinitePlan, BudgetInput, FiniteBudget, FiniteRun,
   ParityTrace, CascadePass, CascadeOptions, FiniteReconciliation, FiniteExtraction, Projection, Recommendation } from './types';
 export { seededRng, measurePolarization, measurePhoton, wilsonInterval, createOtpState, encryptOtp, decryptOtp };
@@ -116,14 +117,14 @@ export function finiteKeyBudget(input: BudgetInput): FiniteBudget {
     outputLength,agreementTagBits,status:!passed ? 'excessive-errors' : outputLength ? 'positive-budget' : 'budget-empty' };
 }
 /** Acquire until the two fixed quotas are reached, with an explicit signal cap. */
-export function simulateFinite(config: FiniteConfig = {}, rng: Rng): FiniteRun {
+export function simulateFinite(config: FiniteConfig = {}, rng: Rng, channel: PhotonChannel = transmitPhoton): FiniteRun {
   const plan = makePlan(config);
   const events: PhotonEvent[] = [], zPositions: number[] = [], xPositions: number[] = [];
   for (let id = 0; id < plan.signalCap; id++) {
     if (plan.keyTarget > 0 && zPositions.length >= plan.keyTarget && xPositions.length >= plan.testTarget) break;
     const event = measurePhoton({id, aliceBit:nextBit(rng), aliceBasis:randomUnit(rng) < plan.basisProbability ? 0 : 1,
       bobBasis:randomUnit(rng) < plan.basisProbability ? 0 : 1,
-      loss:plan.loss, noise:plan.noise}, rng);
+      loss:plan.loss, noise:plan.noise}, rng, channel);
     events.push(event);
     if (event.detected && event.matched) (event.aliceBasis === 'Z' ? zPositions : xPositions).push(id);
   }

@@ -7,13 +7,13 @@
 - Subtitle: BB84 · Measurements · Finite keys
 - Accent: #65e6c6
 - Audience: a college newcomer, with the mathematical model and transcript available on demand
-- Core lesson: matching measurements are only the start; finite samples and public discussion can leave zero key bits.
+- Core lesson: QBER alone cannot distinguish ordinary noise from Eve, so every observed error is charged to Eve before finite-key shortening.
 
 ## Scope
 
-Implement classical BB84 preparation and measurement statistics, ordinary independent loss, Bob-side readout noise, explicit precommitted key/test targets, a fixed tolerance, the cited finite-key calculation, four-pass Cascade, confirmation, Toeplitz compression, and one-time-pad byte accounting.
+Implement classical BB84 preparation and measurement statistics, ordinary independent loss, Bob-side readout noise, explicit precommitted key/test targets, a fixed tolerance, the cited finite-key calculation, four-pass Cascade, confirmation, Toeplitz compression, ideal intercept-resend comparisons, and one-time-pad byte accounting.
 
-The model sends no real photons and implements no channel authentication or production key source. Public replay seeds make all results reproducible. The source is ideal single photons and trusted complementary bases; no weak coherent-source claim is made. The assigned revision has no attack exhibit or Challenge panel.
+The model sends no real photons and implements no channel authentication or production key source. Public replay seeds make all results reproducible. The source is ideal single photons and trusted complementary bases; no weak coherent-source claim is made. Eve has an independent random stream and resends only a state prepared from her own basis and measurement result. The Challenge panel remains the next implementation milestone.
 
 ## Correctness invariants
 
@@ -27,16 +27,20 @@ The model sends no real photons and implements no channel authentication or prod
 8. Changing settings retires earlier keys and results; unchanged events preserve them.
 9. The bench and event inspector describe one active example. Manual examples never change batch evidence.
 10. Every data point is labeled as an observation or a forecast.
+11. Eve’s answer, identity and notebook remain absent from the DOM and reports until predictions are checked and a guess is committed.
+12. For the three matched model pairs, QBER = f/4 and Eve’s basis match rate = f/2 are expectations; exact enumeration covers the complete joint observation distribution.
+13. Eve’s notebook records her actual result and resend state, including cases where her result differs from Alice’s bit.
+14. Flipping ciphertext changes the delivered plaintext while the existing agreement, length and decryption checks still pass; no integrity warning is attributed to the one-time pad.
 
 ## Architecture
 
-The typed normal channel boundary is in src/channel.ts. Finite protocol planning, acquisition, reconciliation, and output are separately testable in src/engine.ts. Shared interfaces are in src/types.ts. The original engine and its 20 regression tests remain as a stable reference.
+The typed channel boundary is in src/channel.ts. Finite protocol planning, acquisition, reconciliation, and output are separately testable in src/engine.ts; both measurement and acquisition accept an optional channel that defaults to ordinary transmission. Eve’s independent-stream channel and notebook are in src/eve.ts, with matched scenarios in src/eve-comparison.ts and reveal-gated UI in src/eve-ui.ts. Shared interfaces are in src/types.ts. The original engine and its 20 regression tests remain as a stable reference.
 
 The controller in src/main.ts owns UI state, asynchronous cancellation, stages, charts and reports. It imports production model functions instead of reimplementing their calculations. Reading and related data are generated through the standard repository script.
 
 ## Interface and teaching
 
-One visible stage leads from a manual photon through a batch, evidence, reconciliation, key budget, and message. Show all stages opens the full notebook. Visible initial actions avoid an empty bench with hidden controls. Settings precede batch results. Prediction feedback addresses the specific mistaken explanation and awards understanding milestones.
+One visible stage leads from a manual photon through a batch, evidence, reconciliation, key budget, anonymous Eve comparison, and message. Every tab has a direct hash link that survives reload and browser Back. Show all stages opens the full notebook. Visible initial actions avoid an empty bench with hidden controls. Settings precede batch results. Prediction feedback addresses the specific mistaken explanation and awards understanding milestones.
 
 The information funnel displays actual matching events, discarded surplus, disclosed tests, and the permitted key budget. Descriptive Wilson intervals remain distinct from the finite-key deviation.
 
@@ -50,8 +54,8 @@ Every control and scroll region has a name, keyboard access and a visible bounda
 
 Zero n or k, missing observations, invalid epsilon values, a phase-error allowance at or above one half, a negative bound, cap exhaustion, tag disagreement, and oversized messages are covered by refusal tests. No refusal falls back to raw bits or a previous pad.
 
-The source mutation gates exercise the numerical sampling/leakage terms, text contrast, the visible public-seed limitation, and unchanged-input retirement guard. Build failures do not count as a successful mutation check.
+The source mutation gates exercise the numerical sampling/leakage terms, text contrast, the visible public-seed limitation, unchanged-input retirement guard, altered-message warning, and all four required intercept-resend defects. Build failures do not count as a successful mutation check.
 
 ## Extension boundaries
 
-The ordinary transmission function has the exact channel extension marker and a typed prepared-state/arrival interface. Measurement and classical readout noise remain on Bob’s side. Exported reports contain settings and summaries, never private bit arrays or message text. No unimplemented interface or placeholder is shipped.
+The ordinary transmission function has the exact channel extension marker and a typed prepared-state/arrival interface. Measurement and classical readout noise remain on Bob’s side; intercepted measurement probabilities use the arriving photon. Exported reports contain settings and summaries, never private bit arrays or message text. Eve’s identity is withheld until reveal. No unimplemented interface or placeholder is shipped.

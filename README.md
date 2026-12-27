@@ -2,7 +2,7 @@
 
 ## What It Is
 
-An inspectable BB84 teaching lab: prepare and measure a photon, collect separate key and test bases, reconcile actual strings, calculate a finite-block key budget, and consume the resulting teaching pad to deliver a UTF-8 message.
+An inspectable BB84 teaching lab: prepare and measure a photon, collect separate key and test bases, reconcile actual strings, calculate a finite-block key budget, compare ordinary noise with intercept-resend eavesdropping, and consume the resulting teaching pad to deliver a UTF-8 message.
 
 This is **not production cryptography**. Quantum measurements and channel behavior are classical simulations. Public replay seeds make every bit reproducible; no output is secret. The XOR operations, independent decryption, parity queries, confirmation hashes, Toeplitz multiplication, and numerical budget are actually calculated.
 
@@ -15,7 +15,8 @@ The protocol specializes Tomamichel, Lim, Gisin, and Renner’s finite-key resul
 3. **Inspect the data.** Separate the public transcript from the private instructor ledger, inspect test QBER and descriptive uncertainty, repeat 20 batches, and compare saved runs.
 4. **Reconcile.** Run the four-pass Cascade teaching implementation with adaptive blocks and lookback. Inspect actual corrections, both parties’ disclosed parity bits, the fixed disclosure cap, and the Shannon reference.
 5. **Size the key.** Inspect the shrinking finite-key budget. Confirm agreement and extract only the permitted length. Predict what happens when the signal cap doubles, then compare a forecast curve and exact table. A zero or insufficient result offers a concrete larger-block plan when one is available. Increasing the cap alone leaves a completed fixed block’s bound unchanged.
-6. **Send a message.** Encrypt actual UTF-8 bytes, decrypt at Bob with his separately calculated segment, and consume the pad exactly once. Export a JSON experiment report without private bit arrays, message text, or ciphertext.
+6. **Which one is Eve?** Compare two anonymous links with identical expected observations: ordinary readout noise or Eve’s ideal intercept-resend channel. Commit predictions and a guess before the reveal, then inspect Eve’s actual notebook and play four single-photon cases. The exported report withholds the answer until the reveal.
+7. **Send a message.** Encrypt actual UTF-8 bytes, decrypt at Bob with his separately calculated segment, and consume the pad exactly once. Flip one ciphertext bit in transit to see altered plaintext delivered while all existing checks still pass; this one-time pad has no integrity check. Export a JSON experiment report without private bit arrays, message text, or ciphertext.
 
 The default interface shows one stage at a time. **Show all stages** opens the full notebook. Understanding milestones require correct predictions or explanations; playing an animation does not award them.
 
@@ -43,7 +44,7 @@ For a repeatable successful path, choose **n = k = 7,372**, set the independent 
 - **Insufficient unused pad:** the message is refused atomically and consumes no bits.
 - **Changed settings:** prior runs, output keys, and message results are retired. An unchanged input event preserves a current result.
 - **Public seed:** even a successful run produces reproducible teaching material, not confidential key bits.
-- **Unimplemented authentication:** the XOR exercise itself provides no message authentication; the protocol assumes authenticated public discussion.
+- **Unimplemented authentication:** the XOR exercise itself provides no message authentication; the protocol assumes authenticated public discussion. Flipping one ciphertext bit changes Bob’s plaintext without failing key-agreement, pad-length or decryption checks.
 
 See [accuracy findings](docs/accuracy-findings.md) for the paper-to-code mapping and numerical corrections, and [the handoff](docs/HANDOFF.md) for the delivered scope and verification record.
 
@@ -81,6 +82,7 @@ The research papers and specifications behind this lab: where each construction 
 - **Classical post-processing and proof assumptions.** European Telecommunications Standards Institute. Quantum Key Distribution (QKD); Security Proofs. ETSI GS QKD 005 V1.1.1, December 2010. No DOI is listed in the cited edition. [ETSI GS QKD 005 V1.1.1](https://www.etsi.org/deliver/etsi_gs/QKD/001_099/005/01.01.01_60/gs_QKD005v010101p.pdf). Evidence, reconciliation, and key exhibits: section 4.7 separates estimation, reconciliation, confirmation, privacy amplification, and authentication, and requires finite-block parameters to be stated.
 - **Authenticated communication and module boundaries.** European Telecommunications Standards Institute. Quantum Key Distribution (QKD); Common Criteria Protection Profile - Pair of Prepare and Measure Quantum Key Distribution Modules. ETSI GS QKD 016 V2.1.1, January 2024. No DOI is listed in the cited edition. [ETSI GS QKD 016 V2.1.1](https://www.etsi.org/deliver/etsi_gs/QKD/001_099/016/02.01.01_60/gs_QKD016v020101p.pdf). Evidence and key exhibits: sections 5.3.2 and 8.1.5 distinguish the quantum channel from authenticated classical communication. The lab states authentication and trusted-device requirements as assumptions.
 - **Cascade reconciliation.** Jesus Martinez-Mateo, Christoph Pacher, Momtchil Peev, Alex Ciurana, Vicente Martin. Demystifying the information reconciliation protocol cascade. Quantum Information and Computation 15(5&6), 453–477 (2015). [doi:10.26421/qic15.5-6-6](https://doi.org/10.26421/qic15.5-6-6). Reconciliation exhibit: Table 1 and section 3.1 describe the initial block-size heuristic, successive passes, and interactive parity comparisons. The lab exposes its conservative count of both public parity values.
+- **Two-way Cascade accounting.** Devashish Tupkary, Norbert Lütkenhaus. Using Cascade in quantum key distribution. Physical Review Applied 20(6), article 064040 (2023). [doi:10.1103/PhysRevApplied.20.064040](https://doi.org/10.1103/PhysRevApplied.20.064040). Reconciliation and key exhibits: all two-way Cascade communication must be accounted for. Simply charging both directions is valid but pessimistic; the paper’s tighter alternative reveals error locations and Alice-to-Bob communication. This lab retains the simpler two-sided charge.
 - **Finite-key bound.** Marco Tomamichel, Charles Ci Wen Lim, Nicolas Gisin, Renato Renner. Tight finite-key analysis for quantum cryptography. Nature Communications 3(1), article 634 (2012). [doi:10.1038/ncomms1631](https://doi.org/10.1038/ncomms1631). Experiment, evidence, and key exhibits: read the separate key and test bases, the tolerance fixed before sampling, the finite-sample correction, and the subtraction of reconciliation and security costs.
 - **One-time-pad key consumption.** Alan Mink, Xiao Tang, LiJun Ma, Tassos Nakassis, Barry Hershman, Joshua C. Bienfang, David Su, Ron Boisvert, Charles W. Clark, Carl J. Williams. High speed quantum key distribution system supports one-time pad encryption of real-time video. Quantum Information and Computation IV, Proceedings of SPIE 6244, 62440M (2006). [doi:10.1117/12.664114](https://doi.org/10.1117/12.664114). Message exhibit: the NIST demonstration explains the key-rate requirement for one-time-pad use—each transmitted data bit consumes one fresh pad bit.
 
@@ -111,9 +113,10 @@ npm run test:browser-mutations
 - The **20 original engine tests** remain unchanged and are executed with an exact-count guard.
 - **25 finite-key and channel tests** cover the five supplied numerical fixtures, explicit quotas, cap independence, basis separation, observed-rate gating, refusal conditions, transcript accounting, and packed/scalar Toeplitz equivalence.
 - **2 bibliography tests** pin the source records, DOI order, related-demo identities, and exhibit wiring.
-- **28 browser cases** cover the actual workflow, independent public-seed replay, Unicode delivery, exhaustion, cap stops, invalid targets, resets, no-op inputs, manual/batch separation, prediction milestones, report export, and narrow-screen layout.
+- **7 Eve tests** cover per-photon resend behavior, exact full-joint enumeration for all three pairings, statistical QBER and basis-match predictions, the complete comparison pipeline, and unchanged no-Eve fixtures.
+- **36 browser cases** cover the actual workflow, independent public-seed replay, Unicode delivery, ciphertext alteration, exhaustion, cap stops, invalid targets, resets, no-op inputs, manual/batch separation, prediction milestones, report export, Eve reveal gating, every tab’s hash/reload/Back behavior, and narrow-screen layout.
 - The production-build accessibility gate drives real tabs and disclosures. It checks axe findings plus composed text contrast, control boundaries, names, reduced motion, and server identity.
-- Source mutations remove the finite-sample penalty or disclosure charge and must fail an independently pinned numerical fixture. Browser mutations exercise the actual contrast and limitation checks, with build-success and restored-source requirements.
+- Ten source mutations cover the finite-sample penalty, disclosure charge, contrast, public-seed limitation, unchanged-input guard, altered-message warning, Alice-state resend, notebook bit copying, Alice-basis selection, and replacement of Eve by plain readout flips. Every mutant must build, change production output, and fail its named owning assertion; source and dist restoration are verified.
 - Test runners reject empty or skipped suites.
 
 The deployment gate runs the full suite on pushes, pull requests, and manual dispatch. Pull requests are tested but never deployed. Dependabot groups npm minor/patch updates and Actions updates; its auto-merge waits for the same full gate and explicitly dispatches deployment after a successful merge.
@@ -122,7 +125,7 @@ Vite emits `deployment.json` with the source commit and SHA-256/length of each b
 
 ## Performance
 
-The signal cap is 100,000. The ledger renders 24 rows per page. Reconciliation stores at most 400 trace rows and 128 indices per trace record while counting every actual parity disclosure. The interface shows at most 80 trace entries.
+The signal cap is 100,000. The ledger renders 24 rows per page. Reconciliation stores at most 400 trace rows and 128 indices per trace record while counting every actual parity disclosure. The interface shows at most 80 trace entries and 250 revealed Eve notebook rows.
 
 Toeplitz multiplication packs exact GF(2) operations into 32-bit words. The scalar implementation remains available as a regression reference. Long operations yield before calculation so the busy state paints; repeated batches yield between runs and discard cancelled results.
 
@@ -133,11 +136,13 @@ Toeplitz multiplication packs exact GF(2) operations into 32-bit words. The scal
 | `src/channel.ts` | Typed photon preparation, transmission/loss, and Bob-side measurement/readout noise |
 | `src/engine.ts` | Fixed plan, basis-separated acquisition, finite budget, bounded Cascade, confirmation, extraction, forecasts |
 | `src/types.ts` | Shared model interfaces |
-| `src/main.ts` | Guided state, coherent inspectors, user actions, charts, reports, and teaching-key lifecycle |
+| `src/eve.ts` | Independent-stream ideal intercept-resend channel and instructor notebook |
+| `src/eve-comparison.ts`, `src/eve-ui.ts` | Matched noise/Eve pipeline scenarios, committed guesses, reveal gating and notebook presentation |
+| `src/main.ts` | Guided state, hash routing, coherent inspectors, user actions, charts, reports, and teaching-key lifecycle |
 | `src/styles.css`, `src/chrome.css` | Lab presentation and fleet chrome |
 | `engine.mjs`, `engine.test.mjs` | Preserved original engine and its 20 regression tests |
-| `src/engine.test.ts`, `src/reading.test.ts` | Protocol/numerical fixtures and bibliography wiring |
-| `e2e/` | Functional, claims, and accessibility checks |
+| `src/engine.test.ts`, `src/eve.test.ts`, `src/reading.test.ts` | Protocol/numerical fixtures, intercept-resend behavior and bibliography wiring |
+| `e2e/` | Functional, claims, Eve interaction, hash-routing and accessibility checks |
 | `src/reading.json`, `src/related.json` | Authoritative bibliography and related-demo data |
 
 Concept inspiration: [valleyofblackpanther/QKDSimulator](https://github.com/valleyofblackpanther/QKDSimulator) and [Sheng254/QKDSimulator](https://github.com/Sheng254/QKDSimulator). This repository has its own interface and teaching model.

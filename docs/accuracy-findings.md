@@ -12,7 +12,9 @@ The entropy function in Supplementary Note 1, footnote 1, is clipped to one abov
 
 **Cascade source:** Jesus Martinez-Mateo, Christoph Pacher, Momtchil Peev, Alex Ciurana and Vicente Martin, “Demystifying the information reconciliation protocol cascade,” Quantum Information and Computation 15(5&6), 453–477 (April 2015), doi:[10.26421/qic15.5-6-6](https://doi.org/10.26421/qic15.5-6-6). Read [the author manuscript](https://arxiv.org/pdf/1407.3257), Table 1 and Section 3.1. These specify an initial block approximately 0.73/Q, rounded upward, followed by doubling across four passes, parity comparisons and lookback. Section 2 supplies the conditional-entropy reference for reconciliation efficiency.
 
-Citation names, publication dates and DOI records were verified against Crossref. The Cascade volume and issue are supplied by its arXiv journal reference because the Crossref record omits them.
+**Two-way Cascade accounting:** Devashish Tupkary and Norbert Lütkenhaus, “Using Cascade in quantum key distribution,” Physical Review Applied 20(6), article 064040 (2023), doi:[10.1103/PhysRevApplied.20.064040](https://doi.org/10.1103/PhysRevApplied.20.064040). Read [arXiv:2307.00576](https://arxiv.org/abs/2307.00576), Section II.2 and Sections III.1–III.3. The paper confirms that summing both directions is a valid but pessimistic naive bound; its tighter procedure announces error locations plus Alice-to-Bob communication. This lab deliberately retains the simpler two-sided charge.
+
+Citation names, publication dates and DOI records were verified against Crossref. The 2015 Cascade volume and issue are supplied by its arXiv journal reference because the Crossref record omits them.
 
 ## Applicability and public-transcript check
 
@@ -35,6 +37,18 @@ These choices belong to this application; they are not additional claims made by
 - The default secrecy and correctness parameters are each 1e-6, with combined parameter 2e-6. The security term uses epsilon_sec **squared**, and equals approximately 60.794705708 bits. The confirmation tag is 20 bits and is not subtracted again. There is no inherited 32-bit tag or separate 32-bit margin.
 - The Wilson interval describes the independent-noise exercise. It is not used in place of the theorem's deviation term.
 - Trace display is bounded; complete parity accounting is retained. Packed GF(2) Toeplitz multiplication matches the scalar reference.
+
+The two-sided Cascade cap makes the asymptotic positive-key ceiling approximately **6%**, rather than approximately **11%** for one-way correction at the Shannon limit. With n = k, a **5%** tolerance gives zero key at every target size the lab supports. These are consequences of this conservative accounting, not physical claims that BB84 or Cascade cannot work above those rates. The Noisy link preset’s 4% noise therefore reaches zero key without changing the accounting to a one-sided count.
+
+## Intercept-resend and indistinguishability
+
+`src/eve.ts` implements an ideal four-state intercept-resend `PhotonChannel` with an independent random stream. On an intercepted photon Eve chooses Z or X with probability 1/2, measures through the original `measurePolarization`, and calls `preparePhoton` with her own basis and actual result. Alice’s bit and basis are not forwarded as the resend state. Non-intercepted photons use ordinary transmission unchanged.
+
+For sifted detections, the expected QBER is **f/4** and Eve’s basis matches Alice’s on **f/2** of intercepted positions. Exact enumeration through the shipped functions checks the complete joint distribution of Alice’s bit and basis, Bob’s basis, and Bob’s bit or non-detection—not merely the QBER. The ordinary-noise and intercept-resend distributions are identical for **4%/1%**, **20%/5%**, and **100%/25%** pairings. This equivalence is limited to these two ideal models; it makes no claim about timing, hardware, other noise, photon splitting, decoy pulses or other attacks.
+
+Both sides of each comparison traverse acquisition, reconciliation, confirmation and extraction. The quiet pair normally yields 480 bits on both links; the loud pair yields zero on both; full interception normally exceeds tolerance and stops. The answer and notebook are withheld until the learner checks both predictions and commits a guess. The finite-key bound limits what Eve can know; it does not assert that she knows nothing about a final key.
+
+`measurePhoton` now computes conditional measurement probabilities from the photon that actually arrives at Bob. For a lost event it retains the explicitly hypothetical Alice-state note. The optional channel defaults to `transmitPhoton`, and regression fixtures verify byte-for-byte preservation of the original no-Eve streams and outputs.
 
 ## Independently evaluated formula fixtures
 
@@ -96,7 +110,7 @@ Using FNV-1a("quantum-link-1:batch"), explicit n = k = 900, 10% loss, 1% noise a
 
 With the same public seed and the recommended n = k = 3,000 block, acquisition completes after 13,356 transmissions, reconciliation discloses 504 parity bits against its 865-bit cap, and extraction yields 480 teaching bits. This is a deterministic example, not a guarantee for other seeds.
 
-The ideal-channel browser fixture n = k = 7,372, cap 32,768 yields 2,135 bits. Delivering “GOD IS LOVE” consumes its 11 UTF-8 bytes × 8 = 88 bits, leaving 2,047.
+The ideal-channel browser fixture n = k = 7,372, cap 32,768 yields 2,135 bits. Delivering “GOD IS LOVE” consumes its 11 UTF-8 bytes × 8 = 88 bits, leaving 2,047. Flipping the first ciphertext bit changes the first plaintext byte from G (0x47) to F (0x46), so Bob reads “FOD IS LOVE.” Agreement, exact-pad-length and decryption checks all remain PASS and the verdict is **DELIVERED, AND ALTERED**. This demonstrates that one-time-pad encryption alone does not detect changes; it is not an authentication mechanism.
 
 ## Code and verification map
 
@@ -105,8 +119,13 @@ The ideal-channel browser fixture n = k = 7,372, cap 32,768 yields 2,135 bits. D
 | `src/channel.ts` | Ideal preparation; ordinary transmission and loss; Bob measurement and separate readout error |
 | `src/engine.ts` | Explicit precommitment, acquisition, estimation, bounded reconciliation, finite bound, confirmation, packed extraction and block planning |
 | `src/types.ts` | Typed ordinary-protocol interfaces |
+| `src/eve.ts` | Independent-stream intercept-resend channel and instructor notebook |
+| `src/eve-comparison.ts`, `src/eve-ui.ts` | Matched pipeline comparisons, committed guesses and reveal-gated results |
 | `engine.mjs`, `engine.test.mjs` | Unchanged original engine and its 20 compatibility tests |
 | `src/engine.test.ts` | 25 model, channel, refusal, numerical, transcript-replay and scalar-equivalence tests |
+| `src/eve.test.ts` | 7 per-photon, exact-enumeration, statistical, pipeline and no-Eve preservation tests |
+| `e2e/eve.spec.ts` | Hash/reload/Back, prediction, no-leak, notebook, single-photon and desktop/320px accessibility checks |
 | `tools/check-model-mutations.mjs` | Source mutations removing the statistical penalty or public-disclosure subtraction |
+| `tools/check-eve-mutations.mjs` | Four required intercept-resend mechanism mutations with named owning tests |
 
 A model mutation counts as detected only when the independent numerical fixture executes and fails. Syntax failures and missing reports do not count. The build-integrated mutation runner also checks changed emitted JavaScript and restores the original source and bundle.

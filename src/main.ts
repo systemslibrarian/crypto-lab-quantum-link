@@ -1,9 +1,10 @@
 import './chrome.css';
 import './styles.css';
 import * as Engine from './engine';
+import { mountEveExhibit } from './eve-ui';
 import type { FiniteConfig, FiniteRun, FiniteReconciliation, FiniteExtraction, PhotonEvent, OtpState, Interval, FiniteBudget } from './types';
 
-const tabs = ['photon','experiment','evidence','reconcile','key','message'] as const;
+const tabs = ['photon','experiment','evidence','reconcile','key','eve','message'] as const;
 type Tab = typeof tabs[number];
 type Summary = { seed:string; settings:FiniteConfig; sent:number; detected:number; key:number; tests:number; errors:number; qber:number|null; status:string; budget:number };
 type Repetition = { index:number; n:number; errors:number; qber:number|null; interval:Interval };
@@ -27,10 +28,12 @@ const state = {
   manual:null as PhotonEvent|null, manualStage:0, manualCounter:0, mode:'manual' as 'manual'|'batch',
   correction:null as FiniteReconciliation|null, extraction:null as FiniteExtraction|null,
   otp:null as OtpState|null, bobKey:[] as number[], delivered:false, busy:false,
+  transit:null as {cipherBytes:Uint8Array;keyBits:number[];altered:boolean}|null,
   generation:0, repeating:false, repeat:[] as Repetition[],
   comparing:{a:null as Summary|null,b:null as Summary|null},
   learned:{measure:false,sift:false,scale:false}, scalingAttempted:false
 };
+const eveExhibit=mountEveExhibit(()=>input('experiment-seed').value);
 const manualSteps = [
   ['Choose a bit','Alice chooses a classical bit.'],
   ['Prepare the state','Alice prepares the selected Z or X state.'],
@@ -61,18 +64,27 @@ function planInputIssue():string|null {
 function snapshot():string { return JSON.stringify({seed:input('experiment-seed').value,...config()}); }
 let lastInputs=snapshot();
 function completed():boolean { return state.run !== null && state.revealed === state.run.events.length; }
-function showTab(tab:Tab, focus=false):void {
+function tabFromHash():Tab {
+  const name=location.hash.replace(/^#panel-/,'') as Tab;
+  return tabs.includes(name) ? name : 'photon';
+}
+function showTab(tab:Tab, focus=false, historyMode:'replace'|'push'|'none'='replace'):void {
   state.tab=tab;
+  const hash='#panel-'+tab;
+  if(historyMode!=='none' && location.hash!==hash) {
+    if(historyMode==='push') history.pushState(null,'',hash);
+    else history.replaceState(null,'',hash);
+  }
   const full=input('view-full').checked;
   for (const name of tabs) {
     const active=name===tab;
     el('panel-'+name).hidden=!full && !active;
-    const target=button('tab-'+name);
+    const target=el('tab-'+name);
     target.setAttribute('aria-selected',String(active));
     target.tabIndex=active ? 0 : -1;
   }
-  text('guide-status','Stage '+(tabs.indexOf(tab)+1)+' of 6 · '+button('tab-'+tab).textContent?.replace(/^\s*\d+\s*/,''));
-  if (focus) button('tab-'+tab).focus();
+  text('guide-status','Stage '+(tabs.indexOf(tab)+1)+' of '+tabs.length+' · '+el('tab-'+tab).textContent?.replace(/^\s*\d+\s*/,''));
+  if (focus) el('tab-'+tab).focus();
 }
 function pause():void {
   if (state.timer !== null) clearInterval(state.timer);
@@ -82,11 +94,13 @@ function retire(reason:string):void {
   pause(); state.generation++;
   state.run=null; state.config=null; state.revealed=0; state.selected=-1; state.page=0;
   state.correction=null; state.extraction=null; state.otp=null; state.bobKey=[];
-  state.delivered=false; state.busy=false; state.repeating=false; state.repeat=[];
+  state.delivered=false; state.busy=false; state.repeating=false; state.repeat=[];state.transit=null;
   state.manual=null; state.manualStage=0; state.mode='manual';
   text('run-status',reason);
   text('distill-status','Reconcile before confirming agreement and extracting the teaching key.');
   text('message-status','Distill enough unused teaching bits to deliver a message.');
+  text('message-checks','No delivery checks have run yet.');text('delivery-verdict','');
+  text('alteration-explanation','');el('alteration-explanation').hidden=true;
   text('ciphertext-output','No ciphertext yet'); text('recovered-output','No delivered message yet');
   text('teaching-key-preview','No teaching key distilled yet.');
   text('repeat-status','Complete a batch before repeating its settings.');
@@ -96,6 +110,7 @@ function settingsChanged():void {
   const next=snapshot();
   if (next===lastInputs) return;
   lastInputs=next;
+  eveExhibit.reset();
   retire(planInputIssue() ?? 'Settings changed. The previous run and teaching key were retired. Start a new batch.');
 }
 function renderPlan():void {
@@ -232,6 +247,7 @@ function renderTranscript():void {
   if (state.extraction?.agreement !== null && state.extraction) lines.push('Confirmation publishes '+state.extraction.agreementLeak+' hash-tag bits and an independent public seed. Its cost is already included in the theorem’s security term.');
   if (state.extraction?.status==='ready') lines.push('Privacy amplification publishes a fresh Toeplitz seed and the chosen output length.');
   if (state.delivered) lines.push('The ciphertext is public. One-time-pad encryption alone does not authenticate it.');
+  if (state.transit?.altered) lines.push('One public ciphertext bit was flipped in transit. Decryption still completes; this one-time pad has no alteration check.');
   el('transcript-list').replaceChildren(...lines.map(value=>{const li=document.createElement('li');li.textContent=value;return li;}));
 }
 function filteredEvents():PhotonEvent[] {
@@ -378,6 +394,7 @@ function renderButtons():void {
   button('reconcile-button').disabled=!completed() || state.run?.status!=='passed' || !!state.correction || busy;
   button('distill-button').disabled=state.correction?.status!=='ready' || !!state.extraction || busy;
   button('send-message').disabled=!state.otp || !messageBits() || busy;
+  button('flip-ciphertext').disabled=!state.transit || state.transit.altered || busy;
   button('repeat-runs').disabled=!completed() || busy;
   for(const id of ['save-run-a','save-run-b','download-report'])button(id).disabled=!completed() || busy;
 }
@@ -411,6 +428,19 @@ async function distill():Promise<void> {
   }catch(error){text('distill-status',error instanceof Error ? error.message : String(error));}
   finally{if(token===state.generation){state.busy=false;renderAll();}}
 }
+function flipCiphertext():void {
+  const transit=state.transit;if(!transit||transit.altered)return;
+  transit.cipherBytes[0]^=1;transit.altered=true;
+  const recovered=Engine.decryptOtp(transit.cipherBytes,transit.keyBits);
+  text('ciphertext-output',Array.from(transit.cipherBytes,value=>value.toString(16).padStart(2,'0')).join(' '));
+  text('recovered-output',new TextDecoder('utf-8').decode(recovered));
+  text('message-checks','PASS · key agreement confirmed earlier. PASS · exact pad length. PASS · Bob’s decryption completed.');
+  text('delivery-verdict','DELIVERED, AND ALTERED');
+  text('message-status','Bob reads the changed message. His receiver has no integrity warning; this instructor view records the in-transit action.');
+  text('alteration-explanation','This one-time pad does not detect changes. Every check it performs still passes because none checks integrity. The altered plaintext is delivered with no warning from the encryption scheme.');
+  el('alteration-explanation').hidden=false;
+  renderTranscript();renderButtons();
+}
 function send():void {
   if(!state.otp)return;
   const bytes=new TextEncoder().encode(el<HTMLTextAreaElement>('message-input').value);
@@ -422,11 +452,16 @@ function send():void {
   }
   try{
     const delivered=Engine.encryptOtp(state.otp,bytes);
-    const recovered=Engine.decryptOtp(delivered.cipherBytes,state.bobKey.slice(delivered.startOffset,delivered.startOffset+delivered.bitLength));
+    const keyBits=state.bobKey.slice(delivered.startOffset,delivered.startOffset+delivered.bitLength);
+    const recovered=Engine.decryptOtp(delivered.cipherBytes,keyBits);
+    state.transit={cipherBytes:delivered.cipherBytes.slice(),keyBits,altered:false};
     text('ciphertext-output',Array.from(delivered.cipherBytes,value=>value.toString(16).padStart(2,'0')).join(' '));
     text('recovered-output',new TextDecoder('utf-8',{fatal:true}).decode(recovered));
     text('message-status','Delivered using '+fmt(delivered.bitLength)+' fresh pad bits. Bob independently decoded the ciphertext; '+fmt(delivered.remainingBits)+' bits remain.');
-    state.delivered=true;renderBudget();renderMilestones();renderTranscript();
+    text('message-checks','PASS · key agreement confirmed earlier. PASS · exact pad length. PASS · Bob’s decryption completed.');
+    text('delivery-verdict','DELIVERED, UNALTERED');
+    text('alteration-explanation','');el('alteration-explanation').hidden=true;
+    state.delivered=true;renderBudget();renderMilestones();renderTranscript();renderButtons();
   }catch(error){text('message-status','Delivery failed: '+(error instanceof Error ? error.message : String(error)));renderBudget();}
 }
 const NS='http://www.w3.org/2000/svg';
@@ -555,14 +590,16 @@ function downloadReport():void{
     budget:r.budget,reconciliation:c?{status:c.status,corrections:c.correctionCount,actualParityBits:c.leakBits,chargedCap:c.chargedLeakBits,paddingBits:c.paddingBits,firstBlockSize:c.firstBlockSize,shannonReference:c.shannonLimit}:null,
     extraction:state.extraction?{status:state.extraction.status,agreement:state.extraction.agreement,outputLength:state.extraction.outputLength}:null,
     usage:{consumedBits:state.otp?.cursor ?? 0,remainingBits:state.otp?state.otp.keyBits.length-state.otp.cursor:0},
-    repeatedBatches:state.repeat,comparison:state.comparing,conclusion:el<HTMLTextAreaElement>('report-conclusion').value,
+    delivery:state.transit?{status:state.transit.altered?'delivered-and-altered':'delivered-unaltered',integrityCheckAvailable:false}:null,
+    repeatedBatches:state.repeat,comparison:state.comparing,eveComparison:eveExhibit.report(),conclusion:el<HTMLTextAreaElement>('report-conclusion').value,
     limitations:['Public replay seeds provide no secrecy.','Trusted ideal single-photon model; no physical hardware or authenticated transport.','Gross model output; authentication-key cost is outside this simulation.','Wilson intervals are descriptive, not the finite-key proof.']
   };
   const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
   const link=document.createElement('a');link.href=url;link.download='quantum-link-experiment.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 for(const name of tabs){
-  const tab=button('tab-'+name);tab.addEventListener('click',()=>showTab(name));
+  const tab=el('tab-'+name);
+  tab.addEventListener('click',event=>{event.preventDefault();showTab(name,false,'push');});
   tab.addEventListener('keydown',event=>{
     const key=event.key;if(!['ArrowLeft','ArrowRight','Home','End'].includes(key))return;
     event.preventDefault();const index=tabs.indexOf(name);
@@ -570,8 +607,10 @@ for(const name of tabs){
     showTab(tabs[next],true);
   });
 }
+function followHash():void {showTab(tabFromHash(),false,'none');}
+window.addEventListener('hashchange',followHash);window.addEventListener('popstate',followHash);
 input('view-full').addEventListener('change',()=>showTab(state.tab));
-document.querySelectorAll<HTMLButtonElement>('[data-go]').forEach(control=>control.addEventListener('click',()=>showTab(control.dataset.go as Tab,true)));
+document.querySelectorAll<HTMLButtonElement>('[data-go]').forEach(control=>control.addEventListener('click',()=>showTab(control.dataset.go as Tab,true,'push')));
 for(const id of ['experiment-seed','key-target','test-target','pulse-count','loss-rate','noise-rate','qber-tolerance','security-epsilon']){
   el(id).addEventListener('input',settingsChanged);el(id).addEventListener('change',settingsChanged);
 }
@@ -597,6 +636,7 @@ button('finish-run').addEventListener('click',()=>{if(state.run)reveal(state.run
 button('reconcile-button').addEventListener('click',()=>void reconcile());
 button('distill-button').addEventListener('click',()=>void distill());
 button('send-message').addEventListener('click',send);
+button('flip-ciphertext').addEventListener('click',flipCiphertext);
 button('repeat-runs').addEventListener('click',()=>void repeatRuns());
 button('ledger-prev').addEventListener('click',()=>{state.page--;renderLedger();});
 button('ledger-next').addEventListener('click',()=>{state.page++;renderLedger();});
@@ -614,4 +654,4 @@ button('recommend-signals').addEventListener('click',()=>{
   select('pulse-count').value=data.signals;input('key-target').value=data.n;input('test-target').value=data.k;settingsChanged();showTab('experiment',true);
   text('run-status','Larger block selected: n = '+fmt(Number(data.n))+', k = '+fmt(Number(data.k))+'. Review the fixed settings, then start a new batch. The forecast is not a guaranteed outcome.');
 });
-renderAll();showTab('photon');
+renderAll();showTab(tabFromHash(),false,'none');

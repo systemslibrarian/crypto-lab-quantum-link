@@ -4,10 +4,11 @@ import reading from './reading.json';
 import related from './related.json';
 
 describe('verified bibliography and exhibit wiring', () => {
-  it('pins the independently verified DOI order and the six reference records', () => {
-    expect(reading).toHaveLength(6);
+  it('pins the independently verified DOI order and the seven reference records', () => {
+    expect(reading).toHaveLength(7);
     expect(reading.filter(record => record.doi !== null).map(record => record.doi)).toEqual([
       '10.26421/qic15.5-6-6',
+      '10.1103/PhysRevApplied.20.064040',
       '10.1038/ncomms1631',
       '10.1117/12.664114',
     ]);

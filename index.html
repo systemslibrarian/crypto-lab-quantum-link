@@ -59,24 +59,25 @@
   <header class="cl-hero">
     <div class="cl-hero-main">
       <h1 class="cl-hero-title">Quantum Link</h1>
-      <p class="cl-hero-sub">BB84 · Measurements · Finite keys</p>
-      <p class="cl-hero-desc">Follow one photon, run a reproducible experiment, and calculate how many shared bits remain for a message.</p>
+      <p class="cl-hero-sub">BB84 · Eve · Finite keys</p>
+      <p class="cl-hero-desc">The error rate alone cannot tell ordinary noise from Eve. Compare identical-looking links, then see why Alice and Bob charge every error to Eve and shorten the key.</p>
     </div>
     <aside class="cl-hero-why" role="note" aria-label="Why it matters">
       <span class="cl-hero-why-label">Why it matters</span>
-      <p class="cl-hero-why-text">Matching measurements are only a starting point. A short sample leaves uncertainty, and public reconciliation spends information. See why a small experiment can yield no usable key.</p>
+      <p class="cl-hero-why-text">Noise and intercept-resend can produce the same observations. The finite-key bound does not identify Eve; it conservatively limits what she can know while finite samples and public reconciliation spend information.</p>
     </aside>
   </header>
   <div class="exhibit-strip" role="tablist" aria-label="Exhibits">
-    <button id="tab-photon" class="exhibit-strip-item" role="tab" aria-selected="true" aria-controls="panel-photon" tabindex="0"><span class="exhibit-strip-num" aria-hidden="true">01</span>One photon</button>
-    <button id="tab-experiment" class="exhibit-strip-item" role="tab" aria-selected="false" aria-controls="panel-experiment" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">02</span>Run a batch</button>
-    <button id="tab-evidence" class="exhibit-strip-item" role="tab" aria-selected="false" aria-controls="panel-evidence" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">03</span>Inspect the data</button>
-    <button id="tab-reconcile" class="exhibit-strip-item" role="tab" aria-selected="false" aria-controls="panel-reconcile" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">04</span>Reconcile</button>
-    <button id="tab-key" class="exhibit-strip-item" role="tab" aria-selected="false" aria-controls="panel-key" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">05</span>Size the key</button>
-    <button id="tab-message" class="exhibit-strip-item" role="tab" aria-selected="false" aria-controls="panel-message" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">06</span>Send a message</button>
+    <a id="tab-photon" class="exhibit-strip-item" role="tab" href="#panel-photon" aria-selected="true" aria-controls="panel-photon" tabindex="0"><span class="exhibit-strip-num" aria-hidden="true">01</span>One photon</a>
+    <a id="tab-experiment" class="exhibit-strip-item" role="tab" href="#panel-experiment" aria-selected="false" aria-controls="panel-experiment" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">02</span>Run a batch</a>
+    <a id="tab-evidence" class="exhibit-strip-item" role="tab" href="#panel-evidence" aria-selected="false" aria-controls="panel-evidence" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">03</span>Inspect the data</a>
+    <a id="tab-reconcile" class="exhibit-strip-item" role="tab" href="#panel-reconcile" aria-selected="false" aria-controls="panel-reconcile" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">04</span>Reconcile</a>
+    <a id="tab-key" class="exhibit-strip-item" role="tab" href="#panel-key" aria-selected="false" aria-controls="panel-key" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">05</span>Size the key</a>
+    <a id="tab-eve" class="exhibit-strip-item" role="tab" href="#panel-eve" aria-selected="false" aria-controls="panel-eve" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">06</span>Which one is Eve?</a>
+    <a id="tab-message" class="exhibit-strip-item" role="tab" href="#panel-message" aria-selected="false" aria-controls="panel-message" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">07</span>Send a message</a>
   </div>
   <div class="guide-bar">
-    <p id="guide-status" role="status" aria-live="polite">Stage 1 of 6 · One photon</p>
+    <p id="guide-status" role="status" aria-live="polite">Stage 1 of 7 · One photon</p>
     <label class="check-label" for="view-full"><input type="checkbox" id="view-full"> Show all stages</label>
   </div>
   <noscript><p class="notice">Enable JavaScript to run the experiment. The model notes and sources remain available.</p></noscript>
@@ -215,6 +216,7 @@
   <section id="panel-reconcile" class="stage-panel" role="tabpanel" aria-labelledby="tab-reconcile" hidden>
     <p class="eyebrow">Agreement has a public cost</p><h2>Reconcile the retained strings.</h2>
     <p>Cascade compares parities, locates disagreements, and revisits earlier blocks. Each actual parity message is recorded; the protocol refuses to exceed its precommitted allowance.</p>
+    <p id="reconcile-accounting-note" class="notice">This lab charges both Alice’s and Bob’s parity announcements. That safe, pessimistic choice moves the asymptotic key-possible ceiling to about 6% here, versus about 11% for idealized one-way correction at the Shannon limit. With n = k and a 5% tolerance, every supported block size gives zero key. This is an accounting ceiling, not a physical limit. The 4% Noisy link preset also exceeds the default 2% test tolerance.</p>
     <dl class="compact-stats">
       <div><dt>Bits corrected</dt><dd id="correction-count">0</dd></div>
       <div><dt>Actual public parity bits</dt><dd id="disclosure-count">0</dd></div>
@@ -237,6 +239,7 @@
     <p>The bound treats all observed test errors conservatively as potentially associated with an eavesdropper. It does not identify their cause. A preselected tolerance and a finite-sample allowance limit the output under the stated ideal device model.</p>
     <p id="key-status" class="status" role="status" aria-live="polite">Complete a batch to evaluate its fixed protocol plan.</p>
     <p id="bound-model-note">This numerical bound exercise applies the cited equation to the stated ideal assumptions and a capped public transcript model. It is not a security proof for this software implementation.</p>
+    <p id="key-accounting-note" class="notice">The charged disclosure cap counts both sides’ Cascade parities. At n = k and Q = 5%, that conservative accounting leaves no key at any size this lab supports; it does not mean physics forbids a key at 5%. Idealized one-way correction at the Shannon limit instead approaches an 11% asymptotic ceiling. The 4% Noisy link preset therefore needs an explanation, not a larger cap: its default 2% tolerance can abort acquisition, and a 5% tolerance still has no supported positive budget.</p>
     <div id="budget-bars" class="budget-bars" role="group" aria-label="Finite-key budget"><p>No observed key budget yet.</p></div>
     <dl id="budget-values" class="budget-grid">
       <div><dt>Candidate Z bits n</dt><dd id="budget-n">0</dd></div><div><dt>Minimum X test bits k</dt><dd id="budget-k">0</dd></div>
@@ -268,6 +271,71 @@
         <div class="table-wrap" role="region" aria-label="Key-length forecast table" tabindex="0"><table><caption>Forecasts for larger precommitted blocks</caption><thead><tr><th scope="col">Key target n</th><th scope="col">Test target k</th><th scope="col">Nominal signals</th><th scope="col">Forecast bits</th></tr></thead><tbody id="key-curve-body"></tbody></table></div>
       </div>
     </div>
+    <div class="stage-next"><button type="button" data-go="eve">Which one is Eve?</button></div>
+  </section>
+
+  <section id="panel-eve" class="stage-panel" role="tabpanel" aria-labelledby="tab-eve" hidden>
+    <p class="eyebrow">The observation does not name its cause</p><h2>Which one is Eve?</h2>
+    <p>Two links use the same loss, fixed plan and tolerance. One has ordinary Bob-side readout noise; the other has no readout noise but Eve measures and resends a fixed fraction of photons. Their expected QBER is the same.</p>
+    <div class="action-row" role="group" aria-label="Eve comparison scenario">
+      <button type="button" data-eve-scenario="quiet" aria-pressed="true">Quiet pair · 1% expected errors</button>
+      <button type="button" data-eve-scenario="loud" aria-pressed="false">Loud pair · 5% expected errors</button>
+      <button type="button" data-eve-scenario="full" aria-pressed="false">Full interception · 25% expected errors</button>
+    </div>
+    <p id="eve-scenario-description">Quiet pair: ordinary 1% noise versus Eve on 4% of photons. Both plans use n = k = 3,000, Q = 2% and 10% loss; both normally extract the same 480-bit teaching key.</p>
+    <button id="run-eve-pair" class="primary" type="button">Run side-by-side links</button>
+    <p id="eve-run-status" class="status" role="status" aria-live="polite">Run the two links before making your predictions and guess.</p>
+
+    <div class="prediction-box">
+      <h3>Predict before the reveal</h3>
+      <label for="prediction-full-eve">If Eve measures every photon in a random Z or X basis, what error rate appears in matching Alice–Bob bases?
+        <select id="prediction-full-eve"><option value="">Choose an error-rate prediction</option><option value="25">25%</option><option value="every-wrong">50% — every wrong basis causes an error</option><option value="100">100%</option></select>
+      </label>
+      <label for="prediction-five-qber">If a link has 5% QBER, is Eve there?
+        <select id="prediction-five-qber"><option value="">Choose an explanation</option><option value="yes">Yes. This error rate proves Eve is present.</option><option value="no">No. This error rate proves only noise is present.</option><option value="cannot">The error rate cannot tell you.</option></select>
+      </label>
+      <button id="check-eve-predictions" type="button">Check both predictions</button>
+      <p id="eve-full-feedback" role="status" aria-live="polite">Predict the full-interception error rate.</p>
+      <p id="eve-qber-feedback" role="status" aria-live="polite">Decide what a 5% QBER can establish.</p>
+    </div>
+
+    <div class="eve-links" role="group" aria-label="Two unidentified links">
+      <article class="eve-link" aria-labelledby="link-0-title">
+        <h3 id="link-0-title">Link 1</h3><p id="link-0-model">Run a comparison; the cause stays hidden until you commit a guess.</p>
+        <dl class="compact-stats"><div><dt>Observed X-test QBER</dt><dd id="link-0-qber">—</dd></div><div><dt>Teaching key</dt><dd id="link-0-key">—</dd></div><div><dt>Signals</dt><dd id="link-0-signals">—</dd></div></dl>
+        <p id="link-0-status">No run yet.</p>
+      </article>
+      <article class="eve-link" aria-labelledby="link-1-title">
+        <h3 id="link-1-title">Link 2</h3><p id="link-1-model">Run a comparison; the cause stays hidden until you commit a guess.</p>
+        <dl class="compact-stats"><div><dt>Observed X-test QBER</dt><dd id="link-1-qber">—</dd></div><div><dt>Teaching key</dt><dd id="link-1-key">—</dd></div><div><dt>Signals</dt><dd id="link-1-signals">—</dd></div></dl>
+        <p id="link-1-status">No run yet.</p>
+      </article>
+    </div>
+    <fieldset class="eve-guess"><legend>Commit your guess before the reveal</legend>
+      <label class="inline-choice" for="eve-guess-0"><input id="eve-guess-0" name="eve-guess" type="radio" value="0" disabled> Link 1 is Eve</label>
+      <label class="inline-choice" for="eve-guess-1"><input id="eve-guess-1" name="eve-guess" type="radio" value="1" disabled> Link 2 is Eve</label>
+    </fieldset>
+    <button id="reveal-eve" class="primary" type="button" disabled>Commit guess and reveal</button>
+    <p id="eve-reveal-status" class="status" role="status" aria-live="polite">Check both predictions and choose a link. The answer is not rendered before you commit.</p>
+    <p id="eve-totals" class="notice" hidden></p>
+    <p class="scope-note">Alice and Bob still charge every observed error to Eve. The model’s finite-key bound limits what she can know; it never claims that she knows nothing about the final key. A successful shortened key has already paid for that conservative allowance.</p>
+    <details id="eve-notebook"><summary>Eve’s notebook · available after the reveal</summary>
+      <p>Only the revealed Eve link has entries. Each row records her actual basis and result, the new state she prepared, and whether Bob’s detected bit differs from Alice’s.</p>
+      <div class="table-wrap" role="region" aria-label="Eve intercept-resend notebook" tabindex="0"><table>
+        <caption id="eve-notebook-caption">Commit a guess to open the notebook.</caption><thead><tr><th scope="col">Pulse</th><th scope="col">Alice</th><th scope="col">Eve basis</th><th scope="col">Eve result</th><th scope="col">Resent state</th><th scope="col">Bob basis</th><th scope="col">Bob bit</th><th scope="col">Bob changed?</th></tr></thead><tbody id="eve-notebook-body"></tbody>
+      </table></div>
+    </details>
+    <details><summary>Play Eve on one photon</summary>
+      <p>Alice prepares bit 0 in Z and Bob measures in Z. Choose a case; the real Eve channel and Bob measurement produce the displayed result.</p>
+      <div class="action-row" role="group" aria-label="Single-photon Eve cases">
+        <button type="button" data-eve-play="right">Right basis</button><button type="button" data-eve-play="wrong">Wrong basis · Bob wrong</button><button type="button" data-eve-play="lucky">Wrong basis · Bob right by luck</button><button type="button" data-eve-play="safe">Not intercepted</button>
+      </div>
+      <p id="eve-play-result" role="status" aria-live="polite">Choose one of the four cases.</p>
+    </details>
+    <details><summary>Why these links are indistinguishable here</summary>
+      <p>For sifted bits, intercept-resend predicts QBER = f/4 and Eve’s basis matches Alice’s on f/2 of all sifted events. Exact enumeration covers Alice’s bit and basis, Bob’s basis, and Bob’s bit or non-detection. The joint distributions are identical for 4% Eve versus 1% noise, 20% Eve versus 5% noise, and 100% Eve versus 25% noise.</p>
+      <p>This equivalence covers only these two idealized models. It does not cover timing, hardware behavior, other noise, or other attacks. For the sibling lab’s dedicated full-interception walkthrough at about 25% errors, see <a href="https://systemslibrarian.github.io/crypto-lab-bb84/" target="_blank" rel="noopener noreferrer">BB84: Security analysis</a>.</p>
+    </details>
     <div class="stage-next"><button type="button" data-go="message">Continue to the message</button></div>
   </section>
 
@@ -276,8 +344,11 @@
     <label for="message-input">Your message to Bob<textarea id="message-input" rows="3" maxlength="2000">GOD IS LOVE</textarea></label>
     <p><span id="message-bytes">11</span> UTF-8 bytes · <span id="message-bits">88</span> fresh pad bits required</p>
     <p class="key-balance">Unused teaching-key balance <strong id="key-balance">0</strong> bits</p>
-    <button id="send-message" class="primary" type="button" disabled>Encrypt &amp; deliver</button>
+    <div class="action-row"><button id="send-message" class="primary" type="button" disabled>Encrypt &amp; deliver</button><button id="flip-ciphertext" type="button" disabled>Flip one ciphertext bit in transit</button></div>
     <p id="message-status" class="status" role="status" aria-live="polite">Distill enough unused teaching bits to deliver a message.</p>
+    <p id="message-checks" class="status" role="status" aria-live="polite">No delivery checks have run yet.</p>
+    <p id="delivery-verdict" class="delivery-verdict" role="status" aria-live="polite"></p>
+    <p id="alteration-explanation" class="notice" hidden></p>
     <div class="message-grid">
       <div><h3>Public ciphertext · hex</h3><pre id="ciphertext-output" class="output-wrap" tabindex="0" role="region" aria-label="Ciphertext bytes">No ciphertext yet</pre></div>
       <div><h3>Bob’s independently recovered message</h3><p id="recovered-output" class="recovered">No delivered message yet</p></div>
@@ -321,6 +392,7 @@
       <li><strong>Classical post-processing and proof assumptions.</strong> European Telecommunications Standards Institute. Quantum Key Distribution (QKD); Security Proofs. ETSI GS QKD 005 V1.1.1, December 2010. No DOI is listed in the cited edition. <a href="https://www.etsi.org/deliver/etsi_gs/QKD/001_099/005/01.01.01_60/gs_QKD005v010101p.pdf" target="_blank" rel="noopener noreferrer">ETSI GS QKD 005 V1.1.1</a>. Evidence, reconciliation, and key exhibits: section 4.7 separates estimation, reconciliation, confirmation, privacy amplification, and authentication, and requires finite-block parameters to be stated.</li>
       <li><strong>Authenticated communication and module boundaries.</strong> European Telecommunications Standards Institute. Quantum Key Distribution (QKD); Common Criteria Protection Profile - Pair of Prepare and Measure Quantum Key Distribution Modules. ETSI GS QKD 016 V2.1.1, January 2024. No DOI is listed in the cited edition. <a href="https://www.etsi.org/deliver/etsi_gs/QKD/001_099/016/02.01.01_60/gs_QKD016v020101p.pdf" target="_blank" rel="noopener noreferrer">ETSI GS QKD 016 V2.1.1</a>. Evidence and key exhibits: sections 5.3.2 and 8.1.5 distinguish the quantum channel from authenticated classical communication. The lab states authentication and trusted-device requirements as assumptions.</li>
       <li><strong>Cascade reconciliation.</strong> Jesus Martinez-Mateo, Christoph Pacher, Momtchil Peev, Alex Ciurana, Vicente Martin. Demystifying the information reconciliation protocol cascade. Quantum Information and Computation 15(5&amp;6), 453–477 (2015). <a href="https://doi.org/10.26421/qic15.5-6-6" target="_blank" rel="noopener noreferrer">doi:10.26421/qic15.5-6-6</a>. Reconciliation exhibit: Table 1 and section 3.1 describe the initial block-size heuristic, successive passes, and interactive parity comparisons. The lab exposes its conservative count of both public parity values.</li>
+      <li><strong>Two-way Cascade accounting.</strong> Devashish Tupkary, Norbert Lütkenhaus. Using Cascade in quantum key distribution. Physical Review Applied 20(6), article 064040 (2023). <a href="https://doi.org/10.1103/PhysRevApplied.20.064040" target="_blank" rel="noopener noreferrer">doi:10.1103/PhysRevApplied.20.064040</a>. Reconciliation and key exhibits: all two-way Cascade communication must be accounted for. Simply charging both directions is valid but pessimistic; the paper’s tighter alternative reveals error locations and Alice-to-Bob communication. This lab retains the simpler two-sided charge.</li>
       <li><strong>Finite-key bound.</strong> Marco Tomamichel, Charles Ci Wen Lim, Nicolas Gisin, Renato Renner. Tight finite-key analysis for quantum cryptography. Nature Communications 3(1), article 634 (2012). <a href="https://doi.org/10.1038/ncomms1631" target="_blank" rel="noopener noreferrer">doi:10.1038/ncomms1631</a>. Experiment, evidence, and key exhibits: read the separate key and test bases, the tolerance fixed before sampling, the finite-sample correction, and the subtraction of reconciliation and security costs.</li>
       <li><strong>One-time-pad key consumption.</strong> Alan Mink, Xiao Tang, LiJun Ma, Tassos Nakassis, Barry Hershman, Joshua C. Bienfang, David Su, Ron Boisvert, Charles W. Clark, Carl J. Williams. High speed quantum key distribution system supports one-time pad encryption of real-time video. Quantum Information and Computation IV, Proceedings of SPIE 6244, 62440M (2006). <a href="https://doi.org/10.1117/12.664114" target="_blank" rel="noopener noreferrer">doi:10.1117/12.664114</a>. Message exhibit: the NIST demonstration explains the key-rate requirement for one-time-pad use—each transmitted data bit consumes one fresh pad bit.</li>
     </ul>

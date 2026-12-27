@@ -1,8 +1,8 @@
 import { expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
-export type Stage = 'photon' | 'experiment' | 'evidence' | 'reconcile' | 'key' | 'message';
-export const STAGES: Stage[] = ['photon', 'experiment', 'evidence', 'reconcile', 'key', 'message'];
+export type Stage = 'photon' | 'experiment' | 'evidence' | 'reconcile' | 'key' | 'eve' | 'message';
+export const STAGES: Stage[] = ['photon', 'experiment', 'evidence', 'reconcile', 'key', 'eve', 'message'];
 
 export async function openStage(page: Page, stage: Stage): Promise<void> {
   await page.locator('#tab-' + stage).click();

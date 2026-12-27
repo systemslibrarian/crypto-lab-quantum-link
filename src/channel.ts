@@ -41,14 +41,18 @@ export function measureAtBob(arrival: ChannelArrival, bobBasis: number, noise: n
   return { idealOutcome, outcome: idealOutcome ^ Number(noiseApplied), noiseApplied };
 }
 /** Compatible with the original event record; all private fields are instructor data. */
-export function measurePhoton(config: PhotonConfig, rng: Rng): PhotonEvent {
+export function measurePhoton(config: PhotonConfig, rng: Rng, channel: PhotonChannel = transmitPhoton): PhotonEvent {
   const prepared = preparePhoton(config);
   const noise = checkProbability(config.noise ?? 0, 'noise');
   if (config.bobBasis !== 0 && config.bobBasis !== 1) throw new RangeError('bobBasis must be 0 or 1');
-  const arrival = transmitPhoton(prepared, config.loss ?? 0, rng);
+  const arrival = channel(prepared, config.loss ?? 0, rng);
   const observed = measureAtBob(arrival, config.bobBasis, noise, rng);
   const matched = prepared.basisIndex === config.bobBasis;
-  const p0 = matched ? 1 - prepared.bit : 0.5;
+  // Conditional measurement probabilities belong to the state that actually
+  // reaches Bob, not necessarily Alice's original state after interception.
+  // For a lost event they remain a hypothetical Alice-state measurement note.
+  const measuredP0 = arrival.detected ? Math.cos((arrival.photon.angle-config.bobBasis*45)*Math.PI/180)**2 : matched ? 1-prepared.bit : 0.5;
+  const p0 = measuredP0 < 1e-15 ? 0 : measuredP0 > 1-1e-15 ? 1 : measuredP0;
   const observedP0 = p0 * (1 - noise) + (1 - p0) * noise;
   const role = !arrival.detected ? 'lost' : matched ? 'key' : 'discard';
   return {

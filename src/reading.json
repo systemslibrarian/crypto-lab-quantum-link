@@ -138,6 +138,34 @@
     ]
   },
   {
+    "label": "Two-way Cascade accounting",
+    "citation": "Devashish Tupkary, Norbert Lütkenhaus. Using Cascade in quantum key distribution. Physical Review Applied 20(6), article 064040 (2023).",
+    "doi": "10.1103/PhysRevApplied.20.064040",
+    "catalogId": null,
+    "catalogStatus": "Catalog matching was not attempted in this Eve-scoped change because the owner explicitly excluded catalog work. The arXiv manuscript and Crossref journal record were checked directly.",
+    "checkedUtc": "2026-12-27",
+    "checkedLocalDate": "2026-12-26",
+    "checkedLocalTimezone": "America/New_York",
+    "officialSource": "https://arxiv.org/abs/2307.00576",
+    "crossrefSource": "https://api.crossref.org/works/10.1103%2FPhysRevApplied.20.064040",
+    "crossrefCheckedUtc": "2026-12-27",
+    "metadataNote": "Crossref verified the title, ordered author names, Physical Review Applied venue, volume 20, issue 6, article 064040, year 2023, and DOI.",
+    "supportedExhibits": [
+      "panel-reconcile",
+      "panel-key"
+    ],
+    "sectionsRead": [
+      "Section II.2 Cascade",
+      "Sections III.1–III.3: two-way communication, the naive two-sided bound, and the tighter error-location announcement"
+    ],
+    "note": "Reconciliation and key exhibits: all two-way Cascade communication must be accounted for. Simply charging both directions is valid but pessimistic; the paper’s tighter alternative reveals error locations and Alice-to-Bob communication. This lab retains the simpler two-sided charge.",
+    "catalogLookup": {
+      "outcome": "not-run-by-scope",
+      "queries": [],
+      "sourceUsed": "Canonical arXiv manuscript 2307.00576 and DOI-verified Crossref journal record."
+    }
+  },
+  {
     "label": "Finite-key bound",
     "citation": "Marco Tomamichel, Charles Ci Wen Lim, Nicolas Gisin, Renato Renner. Tight finite-key analysis for quantum cryptography. Nature Communications 3(1), article 634 (2012).",
     "doi": "10.1038/ncomms1631",
