@@ -1,0 +1,42 @@
+/* Shared Challenge, mapped to Quantum Link’s existing dark theme. */
+.challenge-callout {
+  margin: -0.7rem 0 1.35rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #123039;
+}
+.challenge-callout a { display: block; font-weight: 700; }
+
+#challenge.student-workspace {
+  --student-accent: var(--accent);
+  --student-accent-hover: #9cf5df;
+  --student-accent-ink: var(--accent-ink);
+  --student-bg: var(--bg);
+  --student-bg-raised: #102631;
+  --student-surface: #0d202b;
+  --student-surface-2: #102631;
+  --student-surface-3: #18333f;
+  --student-border: var(--border-subtle);
+  --student-border-strong: var(--border);
+  --student-text: var(--text);
+  --student-text-dim: var(--text-dim);
+  --student-text-muted: var(--text-muted);
+  --student-neutral: var(--text-dim);
+  --student-neutral-bg: #102631;
+  --student-ok: var(--accent);
+  --student-ok-bg: #123b34;
+  --student-ok-ink: var(--text);
+  --student-warning: var(--warning);
+  --student-warning-bg: #3b3320;
+  --student-alarm: var(--danger);
+  --student-alarm-bg: #3a2528;
+  --student-alarm-ink: var(--text);
+  --student-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --student-display: inherit;
+}
+#challenge pre code,
+#challenge .student-query code { padding: 0; border: 0; background: none; border-radius: 0; font-size: inherit; }
+#challenge, #challenge :is(#student-code, input, select, pre, code) { font-variant-ligatures: none; }
+#challenge .field label { display: block; }
+#challenge .student-workspace a { display: inline-flex; min-height: 24px; align-items: center; }

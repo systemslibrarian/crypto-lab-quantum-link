@@ -2,9 +2,9 @@
 
 ## What It Is
 
-An inspectable BB84 teaching lab: prepare and measure a photon, collect separate key and test bases, reconcile actual strings, calculate a finite-block key budget, compare ordinary noise with intercept-resend eavesdropping, and consume the resulting teaching pad to deliver a UTF-8 message.
+An inspectable BB84 teaching lab: prepare and measure a photon, collect separate key and test bases, reconcile actual strings, calculate a finite-block key budget, compare ordinary noise with intercept-resend eavesdropping, consume the resulting teaching pad to deliver a UTF-8 message, and write a Python intercept-resend attack in the Recover Challenge.
 
-This is **not production cryptography**. Quantum measurements and channel behavior are classical simulations. Public replay seeds make every bit reproducible; no output is secret. The XOR operations, independent decryption, parity queries, confirmation hashes, Toeplitz multiplication, and numerical budget are actually calculated.
+This is **not production cryptography**. Quantum measurements and channel behavior are classical simulations. Main-protocol public replay seeds make those bits reproducible; Challenge games instead use fresh cryptographic randomness for measurement practice. No output from either mode is secret. The XOR operations, independent decryption, parity queries, confirmation hashes, Toeplitz multiplication, and numerical budget are actually calculated.
 
 The protocol specializes Tomamichel, Lim, Gisin, and Renner’s finite-key result to ideal single photons, trusted complementary bases, and an assumed authenticated classical channel. It precommits quotas, an abort tolerance, and a disclosure cap. A Wilson interval is displayed separately as descriptive sampling information. The model does not implement physical devices, classical-channel authentication, or a weak coherent source.
 
@@ -17,6 +17,7 @@ The protocol specializes Tomamichel, Lim, Gisin, and Renner’s finite-key resul
 5. **Size the key.** Inspect the shrinking finite-key budget. Confirm agreement and extract only the permitted length. Predict what happens when the signal cap doubles, then compare a forecast curve and exact table. A zero or insufficient result offers a concrete larger-block plan when one is available. Increasing the cap alone leaves a completed fixed block’s bound unchanged.
 6. **Which one is Eve?** Compare two anonymous links with identical expected observations: ordinary readout noise or Eve’s ideal intercept-resend channel. Commit predictions and a guess before the reveal, then inspect Eve’s actual notebook and play four single-photon cases. The exported report withholds the answer until the reveal.
 7. **Send a message.** Encrypt actual UTF-8 bytes, decrypt at Bob with his separately calculated segment, and consume the pad exactly once. Flip one ciphertext bit in transit to see altered plaintext delivered while all existing checks still pass; this one-time pad has no integrity check. Export a JSON experiment report without private bit arrays, message text, or ciphertext.
+8. **Challenge.** Write Eve’s intercept-resend attack in Python with the shared **Recover** component. Measure and resend 1,000 fresh matching-basis photons, return 1,000 binary guesses, and win with at least 800 correct. The result separately reports caused QBER. Run the worked 22.5° strategy, inspect per-game records, or download the equivalent native Python kit.
 
 The default interface shows one stage at a time. **Show all stages** opens the full notebook. Understanding milestones require correct predictions or explanations; playing an animation does not award them.
 
@@ -78,7 +79,7 @@ npm run preview -- --port 4800 --strictPort
 
 The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
 
-- **Single-photon preparation and measurement.** IBM Quantum. Quantum key distribution. Qiskit in Classrooms, IBM Quantum Learning. Accessed December 26, 2026. No DOI is listed in the cited module. [IBM Quantum Learning module](https://quantum.cloud.ibm.com/learning/en/modules/computer-science/quantum-key-distribution). Photon and experiment exhibits: follow preparation in Z and X bases, the measurement probabilities for matching and incompatible bases, and the public comparison of bases.
+- **Single-photon preparation and measurement.** IBM Quantum. Quantum key distribution. Qiskit in Classrooms, IBM Quantum Learning. Accessed December 26, 2026. No DOI is listed in the cited module. [IBM Quantum Learning module](https://quantum.cloud.ibm.com/learning/en/modules/computer-science/quantum-key-distribution). Photon, experiment, and Challenge exhibits: follow preparation in Z and X bases, measurement probabilities for matching and incompatible bases, public comparison of bases, and the student-written intercept-resend recovery game.
 - **Classical post-processing and proof assumptions.** European Telecommunications Standards Institute. Quantum Key Distribution (QKD); Security Proofs. ETSI GS QKD 005 V1.1.1, December 2010. No DOI is listed in the cited edition. [ETSI GS QKD 005 V1.1.1](https://www.etsi.org/deliver/etsi_gs/QKD/001_099/005/01.01.01_60/gs_QKD005v010101p.pdf). Evidence, reconciliation, and key exhibits: section 4.7 separates estimation, reconciliation, confirmation, privacy amplification, and authentication, and requires finite-block parameters to be stated.
 - **Authenticated communication and module boundaries.** European Telecommunications Standards Institute. Quantum Key Distribution (QKD); Common Criteria Protection Profile - Pair of Prepare and Measure Quantum Key Distribution Modules. ETSI GS QKD 016 V2.1.1, January 2024. No DOI is listed in the cited edition. [ETSI GS QKD 016 V2.1.1](https://www.etsi.org/deliver/etsi_gs/QKD/001_099/016/02.01.01_60/gs_QKD016v020101p.pdf). Evidence and key exhibits: sections 5.3.2 and 8.1.5 distinguish the quantum channel from authenticated classical communication. The lab states authentication and trusted-device requirements as assumptions.
 - **Cascade reconciliation.** Jesus Martinez-Mateo, Christoph Pacher, Momtchil Peev, Alex Ciurana, Vicente Martin. Demystifying the information reconciliation protocol cascade. Quantum Information and Computation 15(5&6), 453–477 (2015). [doi:10.26421/qic15.5-6-6](https://doi.org/10.26421/qic15.5-6-6). Reconciliation exhibit: Table 1 and section 3.1 describe the initial block-size heuristic, successive passes, and interactive parity comparisons. The lab exposes its conservative count of both public parity values.
@@ -111,12 +112,11 @@ npm run test:browser-mutations
 ~~~
 
 - The **20 original engine tests** remain unchanged and are executed with an exact-count guard.
-- **25 finite-key and channel tests** cover the five supplied numerical fixtures, explicit quotas, cap independence, basis separation, observed-rate gating, refusal conditions, transcript accounting, and packed/scalar Toeplitz equivalence.
-- **2 bibliography tests** pin the source records, DOI order, related-demo identities, and exhibit wiring.
-- **7 Eve tests** cover per-photon resend behavior, exact full-joint enumeration for all three pairings, statistical QBER and basis-match predictions, the complete comparison pipeline, and unchanged no-Eve fixtures.
-- **36 browser cases** cover the actual workflow, independent public-seed replay, Unicode delivery, ciphertext alteration, exhaustion, cap stops, invalid targets, resets, no-op inputs, manual/batch separation, prediction milestones, report export, Eve reveal gating, every tab’s hash/reload/Back behavior, and narrow-screen layout.
-- The production-build accessibility gate drives real tabs and disclosures. It checks axe findings plus composed text contrast, control boundaries, names, reduced motion, and server identity.
-- Ten source mutations cover the finite-sample penalty, disclosure charge, contrast, public-seed limitation, unchanged-input guard, altered-message warning, Alice-state resend, notebook bit copying, Alice-basis selection, and replacement of Eve by plain readout flips. Every mutant must build, change production output, and fail its named owning assertion; source and dist restoration are verified.
+- **47 unit tests** comprise 25 finite-key/channel tests, 7 Eve tests, 2 bibliography tests, and 13 Challenge tests. They cover the supplied numerical fixtures, quotas and refusal conditions, exact full-joint Eve enumeration, the 800-correct boundary, strict parsing, fresh matching-basis games, statistical strategy checks, and an independent binomial-tail calculation.
+- **16 native Python kit tests** cover the same game contract, process isolation, runner behavior, strict parsing and probability calculations. They run as part of ordinary `npm test` and need Python 3.10 or newer.
+- **41 Chromium cases** cover the actual workflow, independent public-seed replay, Unicode delivery, ciphertext alteration, exhaustion, cap stops, invalid targets, resets, no-op inputs, manual/batch separation, prediction milestones, report export, Eve reveal gating, all eight tabs’ hash/reload/Back behavior, and the shared Challenge’s aliases, lazy runtime, 10/10 worked-solution wins, result retirement, fail-closed errors, and narrow-screen layout.
+- The production-build accessibility gate drives real tabs and disclosures, including the Challenge. It checks axe findings plus composed text contrast, control boundaries, names, reduced motion, and server identity.
+- Sixteen source mutations cover the finite-sample penalty, disclosure charge, contrast, public-seed limitation, unchanged-input guard, altered-message warning, Alice-state resend, notebook bit copying, Alice-basis selection, replacement of Eve by plain readout flips, and six Challenge acceptance/resend defects. Every mutant must build, change production output, and fail its named owning assertion; source and dist restoration are verified.
 - Test runners reject empty or skipped suites.
 
 The deployment gate runs the full suite on pushes, pull requests, and manual dispatch. Pull requests are tested but never deployed. Dependabot groups npm minor/patch updates and Actions updates; its auto-merge waits for the same full gate and explicitly dispatches deployment after a successful merge.
@@ -129,6 +129,8 @@ The signal cap is 100,000. The ledger renders 24 rows per page. Reconciliation s
 
 Toeplitz multiplication packs exact GF(2) operations into 32-bit words. The scalar implementation remains available as a regression reference. Long operations yield before calculation so the busy state paints; repeated batches yield between runs and discard cancelled results.
 
+The measured production bundle contains **178,983 initial JavaScript/CSS bytes**. Deferred Challenge assets total **13,487,396 bytes**: the 26,265-byte runtime loader, 13,411,533 bytes of self-hosted Pyodide 314.0.8 files, and the 49,598-byte native Python kit. The Python runtime is deferred until Run; no CDN request is made.
+
 ## Source layout
 
 | File | Responsibility |
@@ -138,11 +140,14 @@ Toeplitz multiplication packs exact GF(2) operations into 32-bit words. The scal
 | `src/types.ts` | Shared model interfaces |
 | `src/eve.ts` | Independent-stream ideal intercept-resend channel and instructor notebook |
 | `src/eve-comparison.ts`, `src/eve-ui.ts` | Matched noise/Eve pipeline scenarios, committed guesses, reveal gating and notebook presentation |
+| `src/challenge/eve-recovery.ts` | Fresh Recover games, aligned oracle batches, strict result parsing, winning judgement and caused QBER |
+| `src/student-challenge.ts`, `src/native-kit-notice.ts` | Shared Recover workspace, Python starter/solution, kit download and native-permission warning |
+| `python/` | Equivalent native kit, parent-owned oracle, child runner, starter, worked solution, helpers and tests |
 | `src/main.ts` | Guided state, hash routing, coherent inspectors, user actions, charts, reports, and teaching-key lifecycle |
-| `src/styles.css`, `src/chrome.css` | Lab presentation and fleet chrome |
+| `src/styles.css`, `src/chrome.css`, `src/challenge-theme.css` | Lab presentation, fleet chrome and Challenge layout |
 | `engine.mjs`, `engine.test.mjs` | Preserved original engine and its 20 regression tests |
-| `src/engine.test.ts`, `src/eve.test.ts`, `src/reading.test.ts` | Protocol/numerical fixtures, intercept-resend behavior and bibliography wiring |
-| `e2e/` | Functional, claims, Eve interaction, hash-routing and accessibility checks |
+| `src/engine.test.ts`, `src/eve.test.ts`, `src/reading.test.ts`, `src/challenge/eve-recovery.test.ts` | Protocol/numerical fixtures, intercept-resend behavior, bibliography wiring and Challenge contracts |
+| `e2e/` | Functional, claims, Eve interaction, Challenge, hash-routing and accessibility checks |
 | `src/reading.json`, `src/related.json` | Authoritative bibliography and related-demo data |
 
 Concept inspiration: [valleyofblackpanther/QKDSimulator](https://github.com/valleyofblackpanther/QKDSimulator) and [Sheng254/QKDSimulator](https://github.com/Sheng254/QKDSimulator). This repository has its own interface and teaching model.

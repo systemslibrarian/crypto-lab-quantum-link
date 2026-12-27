@@ -67,6 +67,7 @@
       <p class="cl-hero-why-text">Noise and intercept-resend can produce the same observations. The finite-key bound does not identify Eve; it conservatively limits what she can know while finite samples and public reconciliation spend information.</p>
     </aside>
   </header>
+  <p class="challenge-callout"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></p>
   <div class="exhibit-strip" role="tablist" aria-label="Exhibits">
     <a id="tab-photon" class="exhibit-strip-item" role="tab" href="#panel-photon" aria-selected="true" aria-controls="panel-photon" tabindex="0"><span class="exhibit-strip-num" aria-hidden="true">01</span>One photon</a>
     <a id="tab-experiment" class="exhibit-strip-item" role="tab" href="#panel-experiment" aria-selected="false" aria-controls="panel-experiment" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">02</span>Run a batch</a>
@@ -75,9 +76,10 @@
     <a id="tab-key" class="exhibit-strip-item" role="tab" href="#panel-key" aria-selected="false" aria-controls="panel-key" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">05</span>Size the key</a>
     <a id="tab-eve" class="exhibit-strip-item" role="tab" href="#panel-eve" aria-selected="false" aria-controls="panel-eve" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">06</span>Which one is Eve?</a>
     <a id="tab-message" class="exhibit-strip-item" role="tab" href="#panel-message" aria-selected="false" aria-controls="panel-message" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">07</span>Send a message</a>
+    <a id="tab-challenge" class="exhibit-strip-item" role="tab" href="#challenge" aria-selected="false" aria-controls="challenge" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">08</span>Challenge</a>
   </div>
   <div class="guide-bar">
-    <p id="guide-status" role="status" aria-live="polite">Stage 1 of 7 · One photon</p>
+    <p id="guide-status" role="status" aria-live="polite">Stage 1 of 8 · One photon</p>
     <label class="check-label" for="view-full"><input type="checkbox" id="view-full"> Show all stages</label>
   </div>
   <noscript><p class="notice">Enable JavaScript to run the experiment. The model notes and sources remain available.</p></noscript>
@@ -363,6 +365,8 @@
     <div class="stage-next"><button type="button" data-go="experiment">Try another experiment</button></div>
   </section>
 
+  <section id="challenge" class="stage-panel" role="tabpanel" aria-labelledby="tab-challenge" hidden></section>
+
   <details class="learning-record"><summary>Your learning record and model notes</summary>
     <ol id="mission-list" class="mission-list" role="list">
       <li id="mission-measure" data-complete="false"><strong>Predict a measurement</strong><span class="mission-state">Not yet demonstrated</span></li>
@@ -388,7 +392,7 @@
     <h2 id="further-reading-title">Further reading</h2>
     <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
     <ul role="list">
-      <li><strong>Single-photon preparation and measurement.</strong> IBM Quantum. Quantum key distribution. Qiskit in Classrooms, IBM Quantum Learning. Accessed December 26, 2026. No DOI is listed in the cited module. <a href="https://quantum.cloud.ibm.com/learning/en/modules/computer-science/quantum-key-distribution" target="_blank" rel="noopener noreferrer">IBM Quantum Learning module</a>. Photon and experiment exhibits: follow preparation in Z and X bases, the measurement probabilities for matching and incompatible bases, and the public comparison of bases.</li>
+      <li><strong>Single-photon preparation and measurement.</strong> IBM Quantum. Quantum key distribution. Qiskit in Classrooms, IBM Quantum Learning. Accessed December 26, 2026. No DOI is listed in the cited module. <a href="https://quantum.cloud.ibm.com/learning/en/modules/computer-science/quantum-key-distribution" target="_blank" rel="noopener noreferrer">IBM Quantum Learning module</a>. Photon, experiment, and Challenge exhibits: follow preparation in Z and X bases, measurement probabilities for matching and incompatible bases, public comparison of bases, and the student-written intercept-resend recovery game.</li>
       <li><strong>Classical post-processing and proof assumptions.</strong> European Telecommunications Standards Institute. Quantum Key Distribution (QKD); Security Proofs. ETSI GS QKD 005 V1.1.1, December 2010. No DOI is listed in the cited edition. <a href="https://www.etsi.org/deliver/etsi_gs/QKD/001_099/005/01.01.01_60/gs_QKD005v010101p.pdf" target="_blank" rel="noopener noreferrer">ETSI GS QKD 005 V1.1.1</a>. Evidence, reconciliation, and key exhibits: section 4.7 separates estimation, reconciliation, confirmation, privacy amplification, and authentication, and requires finite-block parameters to be stated.</li>
       <li><strong>Authenticated communication and module boundaries.</strong> European Telecommunications Standards Institute. Quantum Key Distribution (QKD); Common Criteria Protection Profile - Pair of Prepare and Measure Quantum Key Distribution Modules. ETSI GS QKD 016 V2.1.1, January 2024. No DOI is listed in the cited edition. <a href="https://www.etsi.org/deliver/etsi_gs/QKD/001_099/016/02.01.01_60/gs_QKD016v020101p.pdf" target="_blank" rel="noopener noreferrer">ETSI GS QKD 016 V2.1.1</a>. Evidence and key exhibits: sections 5.3.2 and 8.1.5 distinguish the quantum channel from authenticated classical communication. The lab states authentication and trusted-device requirements as assumptions.</li>
       <li><strong>Cascade reconciliation.</strong> Jesus Martinez-Mateo, Christoph Pacher, Momtchil Peev, Alex Ciurana, Vicente Martin. Demystifying the information reconciliation protocol cascade. Quantum Information and Computation 15(5&amp;6), 453–477 (2015). <a href="https://doi.org/10.26421/qic15.5-6-6" target="_blank" rel="noopener noreferrer">doi:10.26421/qic15.5-6-6</a>. Reconciliation exhibit: Table 1 and section 3.1 describe the initial block-size heuristic, successive passes, and interactive parity comparisons. The lab exposes its conservative count of both public parity values.</li>

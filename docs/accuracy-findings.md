@@ -112,6 +112,18 @@ With the same public seed and the recommended n = k = 3,000 block, acquisition c
 
 The ideal-channel browser fixture n = k = 7,372, cap 32,768 yields 2,135 bits. Delivering “GOD IS LOVE” consumes its 11 UTF-8 bytes × 8 = 88 bits, leaving 2,047. Flipping the first ciphertext bit changes the first plaintext byte from G (0x47) to F (0x46), so Bob reads “FOD IS LOVE.” Agreement, exact-pad-length and decryption checks all remain PASS and the verdict is **DELIVERED, AND ALTERED**. This demonstrates that one-time-pad encryption alone does not detect changes; it is not an authentication mechanism.
 
+## Student-written Python Recover Challenge
+
+The last tab mounts the shared `crypto-lab-hidden-bit` Recover component at commit **b70969fc88ded0ca8c983a9d1874f720072fbbd8**, runner release **2026.12.10.1**, with self-hosted Pyodide **314.0.8**. The runtime is requested only after the learner presses Run; the application makes no CDN request for it. The downloadable native kit runs the same game in a child Python process. Its visible warning explains that native code has the learner’s local account permissions and is not sandboxed.
+
+Each fresh game samples 1,000 matching-basis BB84 photons with cryptographic randomness. Student Python receives only `measure` and `resend`: aligned, alternating batches contain 1–1,000 finite angles, each resend list matches the pending result list, and exactly 1,000 measurement/resend pairs must complete. The answer is exactly 1,000 bytes, all binary. At least 800 correct guesses wins; caused QBER is reported separately and never enters acceptance. Strict result parsing, oracle misuse, exceptions and the four-second limit fail closed.
+
+The shared Pyodide transport rejects request 1,025 because its request-history set is capped at 1,024. Two individual requests for each of 1,000 photons would therefore exceed the transport limit. The shipped adapter consequently uses aligned batches, normally one 1,000-angle measurement followed by one aligned resend. This preserves exactly one physical measurement and one resend per photon without exposing Alice’s or Bob’s private state.
+
+For a random Z/X measurement, Eve matches Alice’s basis with probability 1/2 and otherwise guesses correctly with probability 1/2, so expected recovery is **75%**. An independent normalized binomial-weight calculation gives **P(Binomial(1000, 0.75) ≥ 800) = 0.000108980198808879528799729936119466177470…**, whose reciprocal is **9,175.9788560646453…**. The supplied “about 1 in 9,000” is therefore correct as a rough statement; the more precise wording is **about 1 in 9,176**.
+
+At 22.5°, Eve’s result agrees with either a Z or X preparation with probability **cos²(22.5°) = 0.8535533905932737**, or **85.355%**. Returning that result is the worked strategy. Resending 22.5° for result 0 or 112.5° for result 1 gives Bob a matching-basis error with probability **sin²(22.5°) = 25%**. The same 25% expected disturbance applies to random Z/X with matching-outcome resends. Neither expectation is substituted for an observed game result.
+
 ## Code and verification map
 
 | File | Responsibility |
@@ -121,11 +133,17 @@ The ideal-channel browser fixture n = k = 7,372, cap 32,768 yields 2,135 bits. D
 | `src/types.ts` | Typed ordinary-protocol interfaces |
 | `src/eve.ts` | Independent-stream intercept-resend channel and instructor notebook |
 | `src/eve-comparison.ts`, `src/eve-ui.ts` | Matched pipeline comparisons, committed guesses and reveal-gated results |
+| `src/challenge/eve-recovery.ts` | Fresh-game sampling, aligned oracle batches, strict result parsing, independent acceptance and caused-QBER accounting |
+| `src/student-challenge.ts`, `src/native-kit-notice.ts` | Shared Recover workspace, worked Python solution, lazy runtime metadata, native kit and permission warning |
+| `python/` | Native parent/child runner, matching oracle, starter, worked solution, helpers and 16 contract tests |
 | `engine.mjs`, `engine.test.mjs` | Unchanged original engine and its 20 compatibility tests |
 | `src/engine.test.ts` | 25 model, channel, refusal, numerical, transcript-replay and scalar-equivalence tests |
 | `src/eve.test.ts` | 7 per-photon, exact-enumeration, statistical, pipeline and no-Eve preservation tests |
+| `src/challenge/eve-recovery.test.ts` | 13 contract, physics, threshold, parsing, freshness, probability and statistical Challenge tests |
 | `e2e/eve.spec.ts` | Hash/reload/Back, prediction, no-leak, notebook, single-photon and desktop/320px accessibility checks |
+| `e2e/challenge.spec.ts` | Five shared-panel, lazy-loading, alias, fresh-game, fail-closed, retirement and desktop/320px accessibility checks |
 | `tools/check-model-mutations.mjs` | Source mutations removing the statistical penalty or public-disclosure subtraction |
 | `tools/check-eve-mutations.mjs` | Four required intercept-resend mechanism mutations with named owning tests |
+| `tools/check-challenge-mutations.mjs` | Six acceptance and resend-state mutations with named owning tests |
 
 A model mutation counts as detected only when the independent numerical fixture executes and fails. Syntax failures and missing reports do not count. The build-integrated mutation runner also checks changed emitted JavaScript and restores the original source and bundle.

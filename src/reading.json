@@ -13,14 +13,15 @@
     "noDoiReason": "The official teaching module displays no DOI for the module.",
     "supportedExhibits": [
       "panel-photon",
-      "panel-experiment"
+      "panel-experiment",
+      "challenge"
     ],
     "sectionsRead": [
       "QKD step 1: Alice's random bits and random bases",
       "QKD step 2: Bob's random bases",
       "QKD step 3: Public discussion of bases"
     ],
-    "note": "Photon and experiment exhibits: follow preparation in Z and X bases, the measurement probabilities for matching and incompatible bases, and the public comparison of bases.",
+    "note": "Photon, experiment, and Challenge exhibits: follow preparation in Z and X bases, measurement probabilities for matching and incompatible bases, public comparison of bases, and the student-written intercept-resend recovery game.",
     "catalogCheckedUtc": "2026-12-27",
     "catalogReviewContext": {
       "reviewMap": "No Quantum Link rows in the complete current Review Map - Crypto Lab unit column.",

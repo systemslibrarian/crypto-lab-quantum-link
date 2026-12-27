@@ -1,13 +1,15 @@
 import { expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
-export type Stage = 'photon' | 'experiment' | 'evidence' | 'reconcile' | 'key' | 'eve' | 'message';
-export const STAGES: Stage[] = ['photon', 'experiment', 'evidence', 'reconcile', 'key', 'eve', 'message'];
+export type Stage = 'photon' | 'experiment' | 'evidence' | 'reconcile' | 'key' | 'eve' | 'message' | 'challenge';
+export const STAGES: Stage[] = ['photon', 'experiment', 'evidence', 'reconcile', 'key', 'eve', 'message', 'challenge'];
+export const stagePanel = (stage: Stage): string => stage === 'challenge' ? '#challenge' : '#panel-' + stage;
+export const stageHash = (stage: Stage): string => stage === 'challenge' ? '#challenge' : '#panel-' + stage;
 
 export async function openStage(page: Page, stage: Stage): Promise<void> {
   await page.locator('#tab-' + stage).click();
   await expect(page.locator('#tab-' + stage)).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('#panel-' + stage)).toBeVisible();
+  await expect(page.locator(stagePanel(stage))).toBeVisible();
 }
 
 export async function numeric(page: Page, selector: string): Promise<number> {

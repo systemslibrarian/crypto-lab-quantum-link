@@ -66,7 +66,7 @@ These are **not-run** results, not passing or failing results. Earlier isolated 
 
 ## Reviewed candidate decisions
 
-Quantum Link was proposed as **Tier C: no Challenge**, with intermediate difficulty and **reading in progress**. Three sources have verified Master Catalog matches: ETSI QKD 016 `CL30894`, the Cascade preprint `ARX-1407.3257v2`, and the NIST paper `TP421`. The IBM module, ETSI QKD 005, and the Tomamichel finite-key paper retain null catalog IDs because exact matches were not established. No catalog IDs or Master Catalog entries were invented.
+The historical, unpublished Quantum Link candidate predated Part 4 and recorded the then-absent Challenge. The current application now implements the Challenge at **Tier A**; no registry candidate or catalog ref was changed. The candidate retained intermediate difficulty and **reading in progress**. Three sources have verified Master Catalog matches: ETSI QKD 016 `CL30894`, the Cascade preprint `ARX-1407.3257v2`, and the NIST paper `TP421`. The IBM module, ETSI QKD 005, and the Tomamichel finite-key paper retain null catalog IDs because exact matches were not established. No catalog IDs or Master Catalog entries were invented.
 
 The candidate card credits only BB84, One-time pad, and Toeplitz extractor, with E91 as a related reference. Cascade has a reviewed implementation anchor and visible explanatory chip; the current algorithm vocabulary has no Cascade term. The canonical reviewed dispositions exclude SHA-256/SHA-1 credits and SHA-256/SHA-1/SNOW 2.0 references discovered solely in build verification, Git-object handling, or temporary registration tooling.
 

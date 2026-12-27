@@ -1,6 +1,6 @@
 import { type Page } from '@playwright/test';
 import {
-  test, expect, visit, openStage, configureBatch, completeBatch, report, STAGES,
+  test, expect, visit, openStage, configureBatch, completeBatch, report, STAGES, stageHash, stagePanel,
 } from './fixtures';
 import { NARROW, scan } from './gate';
 
@@ -22,25 +22,25 @@ async function answerCorrectly(page: Page): Promise<void> {
 
 test('every exhibit has a direct hash link that survives reload and browser Back', async ({ page }) => {
   for (const stage of STAGES) {
-    await page.goto('./#panel-' + stage);
+    await page.goto('.' + stageHash(stage));
     await expect(page.locator('#tab-' + stage)).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('#panel-' + stage)).toBeVisible();
-    expect(new URL(page.url()).hash).toBe('#panel-' + stage);
+    await expect(page.locator(stagePanel(stage))).toBeVisible();
+    expect(new URL(page.url()).hash).toBe(stageHash(stage));
     await page.reload();
     await expect(page.locator('#tab-' + stage)).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('#panel-' + stage)).toBeVisible();
+    await expect(page.locator(stagePanel(stage))).toBeVisible();
   }
 
   await page.goto('./#panel-photon');
   for (const stage of STAGES.slice(1)) {
     await openStage(page, stage);
-    expect(new URL(page.url()).hash).toBe('#panel-' + stage);
+    expect(new URL(page.url()).hash).toBe(stageHash(stage));
   }
   for (let index = STAGES.length - 1; index > 0; index--) {
     await page.goBack();
     const previous = STAGES[index - 1];
     await expect(page.locator('#tab-' + previous)).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('#panel-' + previous)).toBeVisible();
+    await expect(page.locator(stagePanel(previous))).toBeVisible();
   }
 });
 

@@ -257,13 +257,14 @@ test('all-stages view is opt-in and hidden panels return to being genuinely hidd
   await openStage(page, 'key');
   await expect(page.locator('[role="tabpanel"]:visible')).toHaveCount(1);
   await page.locator('#view-full').check();
-  await expect(page.locator('[role="tabpanel"]:visible')).toHaveCount(7);
+  await expect(page.locator('[role="tabpanel"]:visible')).toHaveCount(8);
   await page.locator('#view-full').uncheck();
   await expect(page.locator('[role="tabpanel"]:visible')).toHaveCount(1);
   await expect(page.locator('#panel-key')).toBeVisible();
   for (const stage of ['photon', 'experiment', 'evidence', 'reconcile', 'eve', 'message']) {
     await expect(page.locator('#panel-' + stage)).toBeHidden();
   }
+  await expect(page.locator('#challenge')).toBeHidden();
 });
 
 test('sample count, mismatches, QBER and Wilson interval agree across UI and exported data', async ({ page }) => {

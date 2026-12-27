@@ -20,7 +20,7 @@ describe('verified bibliography and exhibit wiring', () => {
   });
   it('links each source to real exhibits and keeps reading outside the experiment', () => {
     const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-    const targets = new Set(['panel-photon','panel-experiment','panel-evidence','panel-reconcile','panel-key','panel-message']);
+    const targets = new Set(['panel-photon','panel-experiment','panel-evidence','panel-reconcile','panel-key','panel-message','challenge']);
     for (const record of reading) for (const id of record.supportedExhibits) {
       expect(targets.has(id)).toBe(true);
       expect(html).toContain('id="' + id + '"');

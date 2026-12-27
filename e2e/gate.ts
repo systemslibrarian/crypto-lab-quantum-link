@@ -124,7 +124,7 @@ export async function boot(page: Page, theme: 'dark' | 'light' = 'dark'): Promis
   await assertSingleBanner(page);
   await assertListSemantics(page);
   await expect(page.locator('main')).toHaveCount(1);
-  await expect(page.getByRole('tab')).toHaveCount(7);
+  await expect(page.getByRole('tab')).toHaveCount(8);
   await expect(page.locator('a.cl-skip-link')).toHaveAttribute('href', '#app');
   await expect(page.locator('#app')).toHaveCount(1);
   await expect(page.locator('#view-full')).not.toBeChecked();
@@ -138,6 +138,7 @@ export async function boot(page: Page, theme: 'dark' | 'light' = 'dark'): Promis
   for (const name of ['experiment', 'evidence', 'reconcile', 'key', 'eve', 'message']) {
     await expect(page.locator('#panel-' + name)).toBeHidden();
   }
+  await expect(page.locator('#challenge')).toBeHidden();
   await expect(page.locator(
     '#theme-toggle, #themeToggle, .theme-toggle, .theme-toggle-btn, [data-theme-toggle], #cl-theme-toggle',
   )).toHaveCount(0);
@@ -571,9 +572,13 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await expect(page.locator('#eve-notebook')).toHaveAttribute('open', '');
   await scanAt('Eve identity and instructor notebook revealed after committed guess');
 
+  await openStage(page, 'challenge');
+  await expect(page.locator('#student-code')).toBeVisible();
+  await scanAt('shared Python recovery Challenge');
+
   await page.locator('#view-full').check();
-  await expect(page.locator('[role="tabpanel"]:visible')).toHaveCount(7);
+  await expect(page.locator('[role="tabpanel"]:visible')).toHaveCount(8);
   await openDisclosures(page);
   await expect(page.locator('details:not([open]) > summary:visible')).toHaveCount(0);
-  await scanAt('all seven stages and all disclosures open through their real controls');
+  await scanAt('all eight stages and all disclosures open through their real controls');
 }

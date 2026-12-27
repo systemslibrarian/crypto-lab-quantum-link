@@ -2,9 +2,11 @@ import './chrome.css';
 import './styles.css';
 import * as Engine from './engine';
 import { mountEveExhibit } from './eve-ui';
+import { mountQuantumLinkChallenge } from './student-challenge';
+import './challenge-theme.css';
 import type { FiniteConfig, FiniteRun, FiniteReconciliation, FiniteExtraction, PhotonEvent, OtpState, Interval, FiniteBudget } from './types';
 
-const tabs = ['photon','experiment','evidence','reconcile','key','eve','message'] as const;
+const tabs = ['photon','experiment','evidence','reconcile','key','eve','message','challenge'] as const;
 type Tab = typeof tabs[number];
 type Summary = { seed:string; settings:FiniteConfig; sent:number; detected:number; key:number; tests:number; errors:number; qber:number|null; status:string; budget:number };
 type Repetition = { index:number; n:number; errors:number; qber:number|null; interval:Interval };
@@ -34,6 +36,7 @@ const state = {
   learned:{measure:false,sift:false,scale:false}, scalingAttempted:false
 };
 const eveExhibit=mountEveExhibit(()=>input('experiment-seed').value);
+mountQuantumLinkChallenge(el('challenge'));
 const manualSteps = [
   ['Choose a bit','Alice chooses a classical bit.'],
   ['Prepare the state','Alice prepares the selected Z or X state.'],
@@ -64,21 +67,27 @@ function planInputIssue():string|null {
 function snapshot():string { return JSON.stringify({seed:input('experiment-seed').value,...config()}); }
 let lastInputs=snapshot();
 function completed():boolean { return state.run !== null && state.revealed === state.run.events.length; }
+const panelId=(tab:Tab):string=>tab==='challenge'?'challenge':'panel-'+tab;
+const tabHash=(tab:Tab):string=>tab==='challenge'?'#challenge':'#panel-'+tab;
 function tabFromHash():Tab {
-  const name=location.hash.replace(/^#panel-/,'') as Tab;
+  const raw=location.hash.slice(1);
+  const name=(raw.startsWith('panel-')?raw.slice(6):raw) as Tab;
+  if(raw==='student-adversary'||raw==='attack-challenge')return 'challenge';
   return tabs.includes(name) ? name : 'photon';
 }
 function showTab(tab:Tab, focus=false, historyMode:'replace'|'push'|'none'='replace'):void {
   state.tab=tab;
-  const hash='#panel-'+tab;
-  if(historyMode!=='none' && location.hash!==hash) {
+  const hash=tabHash(tab);
+  if(tab==='challenge'&&(location.hash==='#student-adversary'||location.hash==='#attack-challenge')) {
+    history.replaceState(null,'',hash);
+  } else if(historyMode!=='none' && location.hash!==hash) {
     if(historyMode==='push') history.pushState(null,'',hash);
     else history.replaceState(null,'',hash);
   }
   const full=input('view-full').checked;
   for (const name of tabs) {
     const active=name===tab;
-    el('panel-'+name).hidden=!full && !active;
+    el(panelId(name)).hidden=!full && !active;
     const target=el('tab-'+name);
     target.setAttribute('aria-selected',String(active));
     target.tabIndex=active ? 0 : -1;
