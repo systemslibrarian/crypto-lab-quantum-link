@@ -1,7 +1,7 @@
 [
   {
     "label": "Single-photon preparation and measurement",
-    "citation": "IBM Quantum. Quantum key distribution. Qiskit in Classrooms, IBM Quantum Learning. Accessed December 26, 2026.",
+    "citation": "IBM Quantum. Quantum key distribution. Qiskit in Classrooms, IBM Quantum Learning. Accessed December 26, 2026. No DOI is listed in the cited module.",
     "doi": null,
     "catalogId": null,
     "catalogStatus": "No matching Master Catalog Paper ID established for the official IBM Quantum teaching module. Exact module/title and corporate-author searches were checked; no claim is made that every saved copy is absent.",
@@ -38,7 +38,7 @@
   },
   {
     "label": "Classical post-processing and proof assumptions",
-    "citation": "European Telecommunications Standards Institute. Quantum Key Distribution (QKD); Security Proofs. ETSI GS QKD 005 V1.1.1, December 2010.",
+    "citation": "European Telecommunications Standards Institute. Quantum Key Distribution (QKD); Security Proofs. ETSI GS QKD 005 V1.1.1, December 2010. No DOI is listed in the cited edition.",
     "doi": null,
     "catalogId": null,
     "catalogStatus": "No exact Master Catalog title or Drive identifier match established for ETSI GS QKD 005 V1.1.1. The official ETSI edition was read directly.",
@@ -76,7 +76,7 @@
   },
   {
     "label": "Authenticated communication and module boundaries",
-    "citation": "European Telecommunications Standards Institute. Quantum Key Distribution (QKD); Common Criteria Protection Profile - Pair of Prepare and Measure Quantum Key Distribution Modules. ETSI GS QKD 016 V2.1.1, January 2024.",
+    "citation": "European Telecommunications Standards Institute. Quantum Key Distribution (QKD); Common Criteria Protection Profile - Pair of Prepare and Measure Quantum Key Distribution Modules. ETSI GS QKD 016 V2.1.1, January 2024. No DOI is listed in the cited edition.",
     "doi": null,
     "catalogId": "CL30894",
     "catalogStatus": "Matched All Papers row 57243 to the exact ETSI GS QKD 016 V2.1.1 (2024-01) edition; saved library copy retrieved and relevant model/authentication passages checked.",
@@ -142,7 +142,7 @@
     "citation": "Marco Tomamichel, Charles Ci Wen Lim, Nicolas Gisin, Renato Renner. Tight finite-key analysis for quantum cryptography. Nature Communications 3(1), article 634 (2012).",
     "doi": "10.1038/ncomms1631",
     "catalogId": null,
-    "catalogStatus": "No exact match established after scanning the complete current All Papers title and DOI columns and searching Drive by canonical title and arXiv 1103.4130. The official author manuscript and Crossref journal metadata were used; no general absence claim is made.",
+    "catalogStatus": "No exact Master Catalog match established after scanning the complete current title column with a punctuation-independent 'Tight' search, the DOI column for ncomms1631, and every Tomamichel first-author match; Drive title, arXiv identifier, and DOI-fragment searches also yielded no matching record. The official author manuscript and Crossref journal metadata were used; no general absence claim is made.",
     "checkedUtc": "2026-12-27",
     "checkedLocalDate": "2026-12-26",
     "checkedLocalTimezone": "America/New_York",
@@ -172,7 +172,11 @@
       "queries": [
         "Tight finite-key analysis for quantum cryptography",
         "10.1038/ncomms1631",
-        "1103.4130"
+        "1103.4130",
+        "All Papers title column: Tight (all 425 returned matches examined for finite-key title variants)",
+        "All Papers first-author column: Tomamichel (all five author matches checked)",
+        "All Papers DOI column: ncomms1631",
+        "Drive filename variants: Tight finite OR 1103.4130 OR ncomms1631"
       ],
       "sourceUsed": "Canonical arXiv author manuscript 1103.4130 and DOI-verified journal record.",
       "localHashCheck": "The local executor was unavailable; a local-copy/hash comparison was not performed."

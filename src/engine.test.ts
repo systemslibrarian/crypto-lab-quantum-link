@@ -97,6 +97,23 @@ test('larger precommitted blocks expose finite costs instead of promising linear
   assert.equal(recommendBlock({n:900,k:900,noise:.05,qTol:.02},88).n,null);
   assert.equal(recommendBlock({n:0,k:900},88).n,null);
 });
+test('skewed block recommendations stay within the supported target limits', () => {
+  // Increasing a 900:25000 block would push k beyond the input's 25000 limit,
+  // even though its nominal acquisition cost can fit the 100000-signal cap.
+  const unavailable = recommendBlock({n:900,k:25000,loss:.1,noise:.01},88);
+  assert.equal(unavailable.n,null);
+  assert.equal(unavailable.k,null);
+  assert.equal(unavailable.signalCap,null);
+  // Legal skewed blocks remain available, including a target at the limit.
+  for (const k of [4500,15000]) {
+    const suggestion = recommendBlock({n:900,k,loss:.1,noise:.01},88);
+    assert.ok(suggestion.n !== null && suggestion.k !== null);
+    assert.ok(suggestion.n >= 1 && suggestion.n <= 25000);
+    assert.ok(suggestion.k >= 1 && suggestion.k <= 25000);
+    assert.ok(suggestion.outputLength >= 88);
+  }
+  assert.equal(recommendBlock({n:900,k:15000,loss:.1,noise:.01},88).k,25000);
+});
 test('acquisition uses only Z matches as key and only X matches as tests', () => {
   const run = simulateFinite({pulses:8192,loss:.1,noise:0},seededRng(42));
   assert.equal(run.status,'passed');

@@ -12,6 +12,7 @@ import type { Rng, PhotonEvent, FiniteConfig, FinitePlan, BudgetInput, FiniteBud
 export { seededRng, measurePolarization, measurePhoton, wilsonInterval, createOtpState, encryptOtp, decryptOtp };
 export * from './types';
 const MAX_SIGNALS = 100000;
+const MAX_PLANNED_TARGET = 25000;
 const TRACE_LIMIT = 400;
 function checkedInteger(value: number, name: string, max = MAX_SIGNALS): number {
   if (!Number.isInteger(value) || value < 0 || value > max) throw new RangeError(name + ' is out of range');
@@ -328,7 +329,7 @@ export function recommendBlock(config: FiniteConfig, messageBits: number): Recom
   for (const n of [900,1500,3000,4500,9000,15000,22500]) {
     if (n <= currentN) continue;
     const k = Math.max(1,Math.round(n*currentK/currentN));
-    if (k > MAX_SIGNALS) continue;
+    if (n > MAX_PLANNED_TARGET || k > MAX_PLANNED_TARGET) continue;
     const forecast = projectKey(config,n,k);
     const nominal = forecast.approximateSignalsForQuotas;
     if (nominal === null || nominal*1.2 > MAX_SIGNALS) continue;
@@ -340,5 +341,5 @@ export function recommendBlock(config: FiniteConfig, messageBits: number): Recom
         reason:'New targets and a separate acquisition cap, chosen before the next run. This mean-count forecast is not a quota, estimation or reconciliation guarantee.'};
     }
   }
-  return {...empty,reason:'No supported larger block forecasts enough bits within the 100000-signal browser limit. Reduce the message or review the model settings.'};
+  return {...empty,reason:'No supported larger block forecasts enough bits within the 25000-bit target and 100000-signal browser limits. Reduce the message or review the model settings.'};
 }

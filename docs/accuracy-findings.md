@@ -106,7 +106,7 @@ The ideal-channel browser fixture n = k = 7,372, cap 32,768 yields 2,135 bits. D
 | `src/engine.ts` | Explicit precommitment, acquisition, estimation, bounded reconciliation, finite bound, confirmation, packed extraction and block planning |
 | `src/types.ts` | Typed ordinary-protocol interfaces |
 | `engine.mjs`, `engine.test.mjs` | Unchanged original engine and its 20 compatibility tests |
-| `src/engine.test.ts` | 24 model, channel, refusal, numerical, transcript-replay and scalar-equivalence tests |
+| `src/engine.test.ts` | 25 model, channel, refusal, numerical, transcript-replay and scalar-equivalence tests |
 | `tools/check-model-mutations.mjs` | Source mutations removing the statistical penalty or public-disclosure subtraction |
 
 A model mutation counts as detected only when the independent numerical fixture executes and fails. Syntax failures and missing reports do not count. The build-integrated mutation runner also checks changed emitted JavaScript and restores the original source and bundle.

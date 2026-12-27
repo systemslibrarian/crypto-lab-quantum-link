@@ -1,0 +1,62 @@
+name: Prepare Quantum Link catalog registration
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/prepare-catalog-registration.yml
+      - tools/prepare-catalog-registration.mjs
+  workflow_dispatch:
+    inputs:
+      catalog_ref:
+        description: Reviewed current crypto-lab main SHA
+        required: true
+        default: c5406b540a0c7e1d2d9c784601bef3cdc8e020d6
+      counsel_ref:
+        description: Reviewed current crypto-counsel main SHA
+        required: true
+        default: 27e5a0c23a288bfa2c489acc575b3ff2a066b163
+
+# Preparation only: no repository writes, ref updates, commits or deployments.
+permissions:
+  contents: read
+
+concurrency:
+  group: catalog-registration-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    # This temporary full-fleet metadata preparation is not an application gate.
+    # The app publication, test and dependency-merge gates remain capped at15min.
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CATALOG_REF: ${{ inputs.catalog_ref || 'c5406b540a0c7e1d2d9c784601bef3cdc8e020d6' }}
+      COUNSEL_REF: ${{ inputs.counsel_ref || '27e5a0c23a288bfa2c489acc575b3ff2a066b163' }}
+      LAB_REF: ${{ github.sha }}
+      CI: true
+    steps:
+      - name: Read the triggering implementation
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Parse the preparation script
+        run: node --check tools/prepare-catalog-registration.mjs
+      - name: Prepare and check isolated metadata candidates
+        run: node tools/prepare-catalog-registration.mjs
+      - name: Preserve complete candidates, diffs, snapshots and check logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: quantum-link-catalog-registration-${{ github.sha }}
+          path: registration-output/
+          if-no-files-found: error
+          retention-days: 14
