@@ -1,0 +1,69 @@
+name: Verify reference metadata
+
+# Temporary read-only bibliography check. It never edits main or publishes the site.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/source-metadata.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Read canonical Crossref records
+        run: |
+          node --input-type=module <<'NODE'
+          import { mkdirSync, writeFileSync } from 'node:fs';
+          const queries = [
+            { label: 'Tomamichel finite-key theorem', url: 'https://api.crossref.org/works/10.1038%2Fncomms1631' },
+            { label: 'Cascade reconciliation', title: 'Demystifying the Information Reconciliation Protocol Cascade' },
+            { label: 'NIST one-time-pad demonstration', title: 'High Speed Quantum Key Distribution System Supports One-Time Pad Encryption of Real-Time Video' }
+          ];
+          const results = [];
+          for (const query of queries) {
+            const url = new URL(query.url ?? 'https://api.crossref.org/works');
+            if (query.title) {
+              url.searchParams.set('query.title', query.title);
+              url.searchParams.set('rows', '3');
+            }
+            const response = await fetch(url, {
+              headers: { 'User-Agent': 'QuantumLink-reference-check/1.0 (https://github.com/systemslibrarian/crypto-lab-quantum-link)', Accept: 'application/json' },
+              signal: AbortSignal.timeout(30000)
+            });
+            if (!response.ok) throw new Error(query.label + ': Crossref returned ' + response.status);
+            const data = await response.json();
+            const items = data.message.items ?? [data.message];
+            const result = {
+              label: query.label,
+              source: url.href,
+              retrievedUtc: new Date().toISOString(),
+              records: items.map((r) => ({
+                DOI: r.DOI, title: r.title, author: r.author,
+                containerTitle: r['container-title'], volume: r.volume, issue: r.issue,
+                page: r.page, articleNumber: r['article-number'], type: r.type,
+                published: r.published, publishedPrint: r['published-print'],
+                publishedOnline: r['published-online'], URL: r.URL
+              }))
+            };
+            results.push(result);
+            console.log('REFERENCE_RESULT ' + JSON.stringify(result));
+          }
+          mkdirSync('.artifacts', { recursive: true });
+          writeFileSync('.artifacts/reference-metadata.json', JSON.stringify(results, null, 2) + '\n');
+          NODE
+      - name: Preserve the verified metadata
+        uses: actions/upload-artifact@v7
+        with:
+          name: quantum-link-reference-metadata
+          path: .artifacts/reference-metadata.json
+          if-no-files-found: error
+          retention-days: 14
