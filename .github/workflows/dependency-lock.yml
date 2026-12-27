@@ -1,0 +1,50 @@
+name: Resolve dependency lock
+
+# Temporary migration helper: npm produces the lock; a maintainer reviews and commits it.
+# This job has read-only permissions and never edits main or publishes a site.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dependency-lock.yml'
+      - '.github/dependency-bootstrap.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Resolve the exact requested package manifest
+        run: |
+          mkdir -p /tmp/quantum-link-dependency-lock
+          cp .github/dependency-bootstrap.json /tmp/quantum-link-dependency-lock/package.json
+          cd /tmp/quantum-link-dependency-lock
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Emit lockfile for review
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          import { createHash } from 'node:crypto';
+          const data = readFileSync('/tmp/quantum-link-dependency-lock/package-lock.json');
+          const lock = JSON.parse(data.toString('utf8'));
+          console.log('LOCKFILE_METADATA ' + JSON.stringify({name:lock.name,lockfileVersion:lock.lockfileVersion,bytes:data.length,sha256:createHash('sha256').update(data).digest('hex'),dependencies:lock.packages[''].devDependencies}));
+          console.log('LOCKFILE_BASE64_BEGIN');
+          const base64 = data.toString('base64');
+          for (let i=0;i<base64.length;i+=1000) console.log('LOCKFILE_CHUNK ' + base64.slice(i,i+1000));
+          console.log('LOCKFILE_BASE64_END');
+          NODE
+      - name: Preserve npm-produced lockfile
+        uses: actions/upload-artifact@v7
+        with:
+          name: quantum-link-dependency-lock
+          path: /tmp/quantum-link-dependency-lock/package-lock.json
+          if-no-files-found: error
+          retention-days: 7
