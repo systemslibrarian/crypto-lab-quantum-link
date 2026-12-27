@@ -112,11 +112,11 @@ npm run test:browser-mutations
 ~~~
 
 - The **20 original engine tests** remain unchanged and are executed with an exact-count guard.
-- **47 unit tests** comprise 25 finite-key/channel tests, 7 Eve tests, 2 bibliography tests, and 13 Challenge tests. They cover the supplied numerical fixtures, quotas and refusal conditions, exact full-joint Eve enumeration, the 800-correct boundary, strict parsing, fresh matching-basis games, statistical strategy checks, and an independent binomial-tail calculation.
+- **52 unit tests** comprise 25 finite-key/channel tests, 12 Eve tests, 2 bibliography tests, and 13 Challenge tests. They cover the supplied numerical fixtures, quotas and refusal conditions, exact full-joint Eve enumeration, fresh independent comparison runs, statistical QBER checks, both early-stop statuses, the 800-correct boundary, strict parsing, fresh matching-basis games, statistical strategy checks, and an independent binomial-tail calculation.
 - **16 native Python kit tests** cover the same game contract, process isolation, runner behavior, strict parsing and probability calculations. They run as part of ordinary `npm test` and need Python 3.10 or newer.
-- **41 Chromium cases** cover the actual workflow, independent public-seed replay, Unicode delivery, ciphertext alteration, exhaustion, cap stops, invalid targets, resets, no-op inputs, manual/batch separation, prediction milestones, report export, Eve reveal gating, all eight tabs’ hash/reload/Back behavior, and the shared Challenge’s aliases, lazy runtime, 10/10 worked-solution wins, result retirement, fail-closed errors, and narrow-screen layout.
+- **44 Chromium cases** cover the actual workflow, independent public-seed replay, Unicode delivery, ciphertext alteration, exhaustion, cap stops, invalid targets, resets, no-op inputs, manual/batch separation, prediction milestones, report export, fresh Eve runs and reveal-gated replay seeds, all eight tabs’ hash/reload/Back behavior, and the shared Challenge’s solution disclosure, aliases, lazy runtime, 10/10 worked-solution wins, result retirement, fail-closed errors, and narrow-screen layout.
 - The production-build accessibility gate drives real tabs and disclosures, including the Challenge. It checks axe findings plus composed text contrast, control boundaries, names, reduced motion, and server identity.
-- Sixteen source mutations cover the finite-sample penalty, disclosure charge, contrast, public-seed limitation, unchanged-input guard, altered-message warning, Alice-state resend, notebook bit copying, Alice-basis selection, replacement of Eve by plain readout flips, and six Challenge acceptance/resend defects. Every mutant must build, change production output, and fail its named owning assertion; source and dist restoration are verified.
+- Seventeen source mutations cover the finite-sample penalty, disclosure charge, contrast, public-seed limitation, unchanged-input guard, altered-message warning, Alice-state resend (including the Play Eve narration), notebook bit copying, Alice-basis selection, replacement of Eve by plain readout flips, and six Challenge acceptance/resend defects. Every mutant must build, change production output, and fail its named owning assertion; source and dist restoration are verified.
 - Test runners reject empty or skipped suites.
 
 The deployment gate runs the full suite on pushes, pull requests, and manual dispatch. Pull requests are tested but never deployed. Dependabot groups npm minor/patch updates and Actions updates; its auto-merge waits for the same full gate and explicitly dispatches deployment after a successful merge.
@@ -129,7 +129,7 @@ The signal cap is 100,000. The ledger renders 24 rows per page. Reconciliation s
 
 Toeplitz multiplication packs exact GF(2) operations into 32-bit words. The scalar implementation remains available as a regression reference. Long operations yield before calculation so the busy state paints; repeated batches yield between runs and discard cancelled results.
 
-The measured production bundle contains **178,937 initial JavaScript/CSS bytes**. Deferred Challenge assets total **13,487,396 bytes**: the 26,265-byte runtime loader, 13,411,533 bytes of self-hosted Pyodide 314.0.8 files, and the 49,598-byte native Python kit. The Python runtime is deferred until Run; no CDN request is made.
+The measured production bundle contains **179,806 initial JavaScript/CSS bytes**. Deferred Challenge assets total **13,487,396 bytes**: the 26,265-byte runtime loader, 13,411,533 bytes of self-hosted Pyodide 314.0.8 files, and the 49,598-byte native Python kit. The Python runtime is deferred until Run; no CDN request is made.
 
 ## Source layout
 

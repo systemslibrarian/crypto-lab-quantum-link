@@ -90,6 +90,7 @@ test('neither the DOM, accessible copy nor exported report leaks Eve before the 
   expect(exported.data.eveComparison).toEqual({ scenario: 'Quiet pair', revealed: false });
   expect(exported.raw).not.toContain('"evePosition"');
   expect(exported.raw).not.toContain('"model"');
+  expect(exported.raw).not.toContain('"seeds"');
   await openStage(page, 'eve');
   await answerCorrectly(page);
   await page.locator('#eve-guess-1').check();
@@ -98,6 +99,12 @@ test('neither the DOM, accessible copy nor exported report leaks Eve before the 
   expect(revealed.data.eveComparison.revealed).toBe(true);
   expect([0, 1]).toContain(revealed.data.eveComparison.evePosition);
   expect(revealed.data.eveComparison.links).toHaveLength(2);
+  expect(revealed.data.eveComparison.seeds).toHaveLength(2);
+  for (const seeds of revealed.data.eveComparison.seeds) {
+    for (const name of ['batch', 'eve', 'cascade', 'extract']) expect(seeds[name]).toMatch(/^[0-9a-f]{32}$/);
+  }
+  expect(revealed.data.eveComparison.links.map((link: { status: string }) => link.status))
+    .toEqual(['ready', 'ready']);
 });
 
 test('the revealed notebook records Eve’s actual result, resend state and Bob’s changed bit', async ({ page }) => {
@@ -137,14 +144,63 @@ test('the revealed notebook records Eve’s actual result, resend state and Bob�
   expect(wrongBasisWithDifferentResult, 'cases where Eve’s result is not Alice’s bit').toBeGreaterThan(0);
 });
 
+test('fresh clicks change the observations and place both link cards before the questions', async ({ page }) => {
+  await visit(page);
+  await configureBatch(page, { seed: 'unchanged-public-seed' });
+  await runQuietPair(page);
+  const readObservations = () => page.locator('.eve-link').evaluateAll(cards => cards.map(card =>
+    ['qber', 'key', 'signals'].map(field => card.querySelector('[id$="-' + field + '"]')?.textContent),
+  ));
+  const first = await readObservations();
+  const ordered = await page.locator('#run-eve-pair').evaluate(button => {
+    const links = document.querySelector('.eve-links')!;
+    const questions = document.querySelector('#panel-eve .prediction-box')!;
+    return Boolean(
+      button.compareDocumentPosition(links) & Node.DOCUMENT_POSITION_FOLLOWING &&
+      links.compareDocumentPosition(questions) & Node.DOCUMENT_POSITION_FOLLOWING
+    );
+  });
+  expect(ordered).toBe(true);
+  await expect(page.locator('.eve-links')).toBeVisible();
+  await page.locator('#run-eve-pair').click();
+  await expect(page.locator('#eve-run-status')).toContainText('Both links completed the real pipeline');
+  expect(await readObservations()).not.toEqual(first);
+});
+
+test('the loud pair reports Eve’s actual extraction status after reveal', async ({ page }) => {
+  await visit(page);
+  await configureBatch(page, { seed: 'qa-loud-status' });
+  await completeBatch(page);
+  await openStage(page, 'eve');
+  await page.locator('[data-eve-scenario="loud"]').click();
+  await page.locator('#run-eve-pair').click();
+  await expect(page.locator('#eve-run-status')).toContainText('Both links completed the real pipeline');
+  await answerCorrectly(page);
+  await page.locator('#eve-guess-0').check();
+  await page.locator('#reveal-eve').click();
+  const revealed = await report(page);
+  const position = revealed.data.eveComparison.evePosition;
+  const status = revealed.data.eveComparison.links[position].status;
+  const messages: Record<string, string> = {
+    'excessive-errors': 'Stopped early: observed test error exceeds the preselected tolerance.',
+    'insufficient-statistics': 'Stopped early: the precommitted key and test quotas were not both reached.',
+    'leakage-cap-exceeded': 'Stopped early: reconciliation exceeded its precommitted disclosure cap; no key released.',
+    'agreement-failed': 'Stopped early: independent confirmation tags disagree; no key released.',
+    'budget-empty': 'Acquisition and reconciliation completed; zero key fits under the fixed finite-key bound.',
+    ready: 'Acquisition, reconciliation and confirmation passed.',
+  };
+  expect(messages[status], `known extraction status: ${status}`).toBeDefined();
+  await expect(page.locator(`#link-${position}-status`)).toHaveText(messages[status]!);
+});
+
 test('the single-photon player demonstrates all four intercept-resend cases', async ({ page }) => {
   await visit(page);
   await openStage(page, 'eve');
   await page.locator('#panel-eve details').filter({ hasText: 'Play Eve on one photon' }).locator(':scope > summary').click();
   const cases = [
-    ['right', /Right basis: Eve measures Z and gets 0, resends Z bit 0 \(0°\), and Bob gets 0/],
-    ['wrong', /Wrong basis: Eve measures X and gets 0, resends X bit 0 \(45°\)\. Bob’s Z result is 1/],
-    ['lucky', /Wrong basis, lucky Bob: .*Bob’s Z result is 0.*by luck/],
+    ['right', /Right basis: Eve measures Z and gets 0, resends Z bit 0 \(0°\), and Bob’s Z result is 0/],
+    ['wrong', /Wrong basis: Eve measures X and gets 1, resends X bit 1 \(135°\), and Bob’s Z result is 1.*Alice’s 0 became Bob’s 1/],
+    ['lucky', /Wrong basis, lucky Bob: Eve measures X and gets 0, resends X bit 0 \(45°\), and Bob’s Z result is 0.*by luck/],
     ['safe', /Not intercepted: Eve has no measurement and no new state/],
   ] as const;
   for (const [name, result] of cases) {

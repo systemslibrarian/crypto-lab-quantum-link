@@ -1,8 +1,7 @@
 import { measurePhoton } from './channel';
 import { createEveChannel, readEveNotebook } from './eve';
 import { runEvePair, EVE_SCENARIOS } from './eve-comparison';
-import type { EvePairResult, EveScenarioName } from './eve-comparison';
-import { seededRng } from './engine';
+import type { EveLinkResult, EvePairResult, EveScenarioName } from './eve-comparison';
 
 function el<T extends HTMLElement = HTMLElement>(id: string): T {
   const value=document.getElementById(id);
@@ -15,10 +14,15 @@ const select=(id:string):HTMLSelectElement=>el<HTMLSelectElement>(id);
 const input=(id:string):HTMLInputElement=>el<HTMLInputElement>(id);
 const fmt=(value:number):string=>value.toLocaleString('en-US');
 const pct=(value:number|null,digits=2):string=>value===null?'Insufficient statistics':(100*value).toFixed(digits)+'%';
-function seedHash(value:string):number {
-  let h=2166136261;
-  for(const ch of value){h^=ch.codePointAt(0)??0;h=Math.imul(h,16777619);}
-  return h>>>0;
+export function eveLinkStatus(link:EveLinkResult):string {
+  switch(link.extraction.status) {
+    case 'excessive-errors':return 'Stopped early: observed test error exceeds the preselected tolerance.';
+    case 'insufficient-statistics':return 'Stopped early: the precommitted key and test quotas were not both reached.';
+    case 'leakage-cap-exceeded':return 'Stopped early: reconciliation exceeded its precommitted disclosure cap; no key released.';
+    case 'agreement-failed':return 'Stopped early: independent confirmation tags disagree; no key released.';
+    case 'budget-empty':return 'Acquisition and reconciliation completed; zero key fits under the fixed finite-key bound.';
+    case 'ready':return 'Acquisition, reconciliation and confirmation passed.';
+  }
 }
 const descriptions:Record<EveScenarioName,string>={
   quiet:'Quiet pair: ordinary 1% noise versus Eve on 4% of photons. Both plans use n = k = 3,000, Q = 2% and 10% loss; both normally extract the same 480-bit teaching key.',
@@ -30,9 +34,9 @@ export interface EveExhibit {
   reset(): void;
   report(): unknown;
 }
-export function mountEveExhibit(getSeed:()=>string):EveExhibit {
+export function mountEveExhibit():EveExhibit {
   let scenario:EveScenarioName='quiet',pair:EvePairResult|null=null;
-  let runCounter=0,guess:0|1|null=null,revealed=false,predictionsChecked=false;
+  let guess:0|1|null=null,revealed=false,predictionsChecked=false;
 
   function render():void {
     for(const name of Object.keys(EVE_SCENARIOS) as EveScenarioName[]) {
@@ -45,7 +49,7 @@ export function mountEveExhibit(getSeed:()=>string):EveExhibit {
       text('link-'+position+'-qber',link?pct(link.run.qber):'—');
       text('link-'+position+'-key',link?fmt(link.extraction.outputLength)+' bits':'—');
       text('link-'+position+'-signals',link?fmt(link.run.counts.pulses):'—');
-      text('link-'+position+'-status',link?link.run.status==='excessive-errors'?'Stopped: observed test error exceeds tolerance.':link.extraction.outputLength?'Acquisition, reconciliation and confirmation passed.':'The protocol completed with zero key under the fixed bound.':'No run yet.');
+      text('link-'+position+'-status',link?eveLinkStatus(link):'No run yet.');
       text('link-'+position+'-model',!pair?'Run a comparison; the cause stays hidden until you commit a guess.':revealed?
         position===pair.evePosition?'Eve intercept-resend on '+pct(pair.scenario.eveFraction,0)+' of photons · no Bob readout noise':
           'Ordinary Bob readout noise · '+pct(pair.scenario.noise,0)+' · no Eve':'Cause hidden until you commit a guess.');
@@ -74,10 +78,7 @@ export function mountEveExhibit(getSeed:()=>string):EveExhibit {
     text('eve-run-status','Running both links through acquisition, reconciliation, confirmation and extraction…');
     await new Promise<void>(resolve=>setTimeout(resolve,0));
     try {
-      const seed=getSeed().trim()||'quantum-link-1';
-      runCounter++;
-      const evePosition=seededRng(seedHash(seed+':eve-position:'+runCounter))()<0.5?0:1;
-      pair=runEvePair(scenario,seed,evePosition);
+      pair=runEvePair(scenario);
       guess=null;revealed=false;predictionsChecked=false;
       input('eve-guess-0').checked=false;input('eve-guess-1').checked=false;
       select('prediction-full-eve').value='';select('prediction-five-qber').value='';
@@ -124,16 +125,22 @@ export function mountEveExhibit(getSeed:()=>string):EveExhibit {
   }
   function play(kind:string):void {
     const intercepted=kind!=='safe';
-    const eveDraws=intercepted?(kind==='right'?[0,0,0]:[0,0.999,0]):[0.999];
+    const eveDraws=intercepted?(kind==='right'?[0,0,0]:kind==='wrong'?[0,0.999,0.999]:[0,0.999,0]):[0.999];
     const bobDraw=kind==='wrong'?0.999:0;
     const eve=createEveChannel(intercepted?1:0,()=>eveDraws.shift()??0);
     const main=[0,bobDraw,0.999];
     const event=measurePhoton({id:0,aliceBit:0,aliceBasis:0,bobBasis:0,loss:0,noise:0},()=>main.shift()??0,eve);
     const row=readEveNotebook(eve,[event])[0];
-    text('eve-play-result',!row?'Not intercepted: Eve has no measurement and no new state. Alice’s original |0⟩ reaches Bob, whose Z result is 0.':
-      kind==='right'?'Right basis: Eve measures Z and gets 0, resends Z bit 0 (0°), and Bob gets 0. The state is undisturbed.':
-      kind==='wrong'?'Wrong basis: Eve measures X and gets 0, resends X bit 0 (45°). Bob’s Z result is 1, so Alice’s 0 became 1.':
-      'Wrong basis, lucky Bob: Eve measures X and gets 0, resends X bit 0 (45°). Bob’s Z result is 0. His bit matches Alice’s 0 by luck, not because Eve left the state untouched.');
+    if(!row) {
+      text('eve-play-result','Not intercepted: Eve has no measurement and no new state. Alice’s original |0⟩ reaches Bob, whose '+event.bobBasis+' result is '+event.bobBit+'.');
+      return;
+    }
+    const outcome=row.basis===row.aliceBasis?'Right basis':event.bobBit===row.aliceBit?'Wrong basis, lucky Bob':'Wrong basis';
+    const explanation=row.basis===row.aliceBasis?'The resent state matches Eve’s measurement and Bob’s bit is unchanged.':
+      event.bobBit===row.aliceBit?'Bob’s bit matches Alice’s '+row.aliceBit+' by luck, not because Eve left the state untouched.':
+        'Alice’s '+row.aliceBit+' became Bob’s '+event.bobBit+'.';
+    text('eve-play-result',outcome+': Eve measures '+row.basis+' and gets '+row.result+', resends '+row.resentBasis+' bit '+row.resentBit+
+      ' ('+row.resentAngle+'°), and Bob’s '+event.bobBasis+' result is '+event.bobBit+'. '+explanation);
   }
 
   document.querySelectorAll<HTMLButtonElement>('[data-eve-scenario]').forEach(control=>control.addEventListener('click',()=>{
@@ -149,8 +156,8 @@ export function mountEveExhibit(getSeed:()=>string):EveExhibit {
   return {
     reset:()=>clearComparison(),
     report:()=>!pair?null:!revealed?{scenario:pair.scenario.label,revealed:false}:{
-      scenario:pair.scenario.label,revealed:true,evePosition:pair.evePosition,guess,correct:guess===pair.evePosition,
-      links:pair.links.map((link,position)=>({position:position+1,model:position===pair?.evePosition?'intercept-resend':'ordinary-readout-noise',qber:link.run.qber,keyBits:link.extraction.outputLength,status:link.run.status})),
+      scenario:pair.scenario.label,revealed:true,evePosition:pair.evePosition,guess,correct:guess===pair.evePosition,seeds:pair.seeds,
+      links:pair.links.map((link,position)=>({position:position+1,model:position===pair?.evePosition?'intercept-resend':'ordinary-readout-noise',qber:link.run.qber,keyBits:link.extraction.outputLength,status:link.extraction.status,acquisitionStatus:link.run.status})),
     },
   };
 }

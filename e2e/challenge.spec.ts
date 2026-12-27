@@ -22,6 +22,7 @@ test.describe('Python Eve recovery Challenge', () => {
       if (request.url().includes('/pyodide/')) pyodideRequests.push(request.url());
     });
     await page.goto('.');
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Eve.*Challenge/);
     await expect(page.locator('.cl-hero + .challenge-callout a')).toHaveText(
       '🎯 Challenge — write your own attack in Python and measure it →',
     );
@@ -46,6 +47,23 @@ test.describe('Python Eve recovery Challenge', () => {
       await expect(page.locator('#tab-challenge')).toHaveAttribute('aria-selected', 'true');
     }
     expect(pyodideRequests).toEqual([]);
+  });
+
+  test('keeps the winning angle and recovery rate out of visible copy and the starter until Show solution', async ({ page }) => {
+    await page.goto('./#challenge');
+    await expect(page.locator('#student-code')).toBeVisible();
+    await expect(page.locator('#student-worked')).not.toHaveAttribute('open', '');
+    const visible = await page.locator('#challenge').innerText();
+    const starter = await page.locator('#student-code').inputValue();
+    for (const answer of ['22.5', '85']) {
+      expect(visible).not.toContain(answer);
+      expect(starter).not.toContain(answer);
+    }
+    expect(visible).toContain('Can any fixed measurement angle beat that strategy?');
+    expect(visible).toContain('measure([0]');
+    await page.locator('#student-worked > summary').click();
+    await expect(page.locator('#student-worked')).toContainText('22.5°');
+    await expect(page.locator('#student-worked')).toContainText('85.355%');
   });
 
   test('the worked strategy wins 10 fresh games, exposes correct count and QBER, and retires old results', async ({ page }) => {

@@ -31,36 +31,59 @@ export interface EveLinkResult {
   notebook: EveNotebookRow[];
   eveFraction: number;
 }
+export interface EveLinkSeeds {
+  batch: string;
+  eve: string;
+  cascade: string;
+  extract: string;
+}
 export interface EvePairResult {
   scenario: EveScenario;
   links: [EveLinkResult,EveLinkResult];
   evePosition: 0 | 1;
+  /** Instructor replay material. The UI exports it only after the reveal. */
+  seeds: [EveLinkSeeds,EveLinkSeeds];
+}
+export interface EveRandomSource {
+  getRandomValues(array: Uint32Array<ArrayBuffer>): Uint32Array<ArrayBuffer>;
 }
 function seedHash(value: string): number {
   let h=2166136261;
   for (const ch of value) { h ^= ch.codePointAt(0) ?? 0; h=Math.imul(h,16777619); }
   return h>>>0;
 }
-function runLink(scenario: EveScenario, seed: string, eve: boolean): EveLinkResult {
+function freshSeed(random: EveRandomSource): string {
+  return Array.from(random.getRandomValues(new Uint32Array(4)),value=>value.toString(16).padStart(8,'0')).join('');
+}
+function freshPosition(random: EveRandomSource): 0|1 {
+  return (random.getRandomValues(new Uint32Array(1))[0]! & 1) as 0|1;
+}
+function runLink(scenario: EveScenario, seeds: EveLinkSeeds, eve: boolean): EveLinkResult {
   const config: FiniteConfig = {...scenario.config,noise:eve ? 0 : scenario.noise};
-  const base = seededRng(seedHash(seed+':batch'));
+  const base = seededRng(seedHash(seeds.batch));
   if (eve) {
-    // Eve's stream is independent of Alice, Bob, loss and post-processing.
-    const eveChannel = createEveChannel(scenario.eveFraction,seededRng(seedHash(seed+':eve')));
+    // Every link and every role has its own freshly seeded random stream.
+    const eveChannel = createEveChannel(scenario.eveFraction,seededRng(seedHash(seeds.eve)));
     const run = simulateFinite(config,base,eveChannel);
-    const reconciliation = reconcileFinite(run,seededRng(seedHash(seed+':cascade')));
-    const extraction = extractFiniteKey(run,reconciliation,seededRng(seedHash(seed+':extract')));
+    const reconciliation = reconcileFinite(run,seededRng(seedHash(seeds.cascade)));
+    const extraction = extractFiniteKey(run,reconciliation,seededRng(seedHash(seeds.extract)));
     return {run,reconciliation,extraction,notebook:readEveNotebook(eveChannel,run.events),eveFraction:scenario.eveFraction};
   }
   const run = simulateFinite(config,base);
-  const reconciliation = reconcileFinite(run,seededRng(seedHash(seed+':cascade')));
-  const extraction = extractFiniteKey(run,reconciliation,seededRng(seedHash(seed+':extract')));
+  const reconciliation = reconcileFinite(run,seededRng(seedHash(seeds.cascade)));
+  const extraction = extractFiniteKey(run,reconciliation,seededRng(seedHash(seeds.extract)));
   return {run,reconciliation,extraction,notebook:[],eveFraction:0};
 }
-export function runEvePair(name: EveScenarioName, seed: string, evePosition: 0|1): EvePairResult {
+export function runEvePair(name: EveScenarioName, random: EveRandomSource = globalThis.crypto): EvePairResult {
+  if (!random?.getRandomValues) throw new Error('This comparison requires crypto.getRandomValues for fresh run randomness.');
   const scenario = EVE_SCENARIOS[name];
-  return {scenario,evePosition,links:[
-    runLink(scenario,seed,evePosition===0),
-    runLink(scenario,seed,evePosition===1),
+  const evePosition = freshPosition(random);
+  const seeds: [EveLinkSeeds,EveLinkSeeds] = [
+    {batch:freshSeed(random),eve:freshSeed(random),cascade:freshSeed(random),extract:freshSeed(random)},
+    {batch:freshSeed(random),eve:freshSeed(random),cascade:freshSeed(random),extract:freshSeed(random)},
+  ];
+  return {scenario,evePosition,seeds,links:[
+    runLink(scenario,seeds[0],evePosition===0),
+    runLink(scenario,seeds[1],evePosition===1),
   ]};
 }

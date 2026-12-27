@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Explore BB84 measurements, explicit key and test targets, Cascade reconciliation, a finite-key bound, and one-time-pad message delivery in a reproducible teaching lab.">
+  <meta name="description" content="Explore BB84, compare ordinary noise with Eve’s intercept-resend attack, inspect finite-key reconciliation, and write your own attack in the Python Challenge.">
   <meta name="build-commit" content="%VITE_COMMIT_SHA%">
   <title>Quantum Link — crypto-lab</title>
   <script>document.documentElement.setAttribute('data-theme','dark');try{localStorage.setItem('theme','dark')}catch{}</script>
@@ -287,19 +287,7 @@
     <p id="eve-scenario-description">Quiet pair: ordinary 1% noise versus Eve on 4% of photons. Both plans use n = k = 3,000, Q = 2% and 10% loss; both normally extract the same 480-bit teaching key.</p>
     <button id="run-eve-pair" class="primary" type="button">Run side-by-side links</button>
     <p id="eve-run-status" class="status" role="status" aria-live="polite">Run the two links before making your predictions and guess.</p>
-
-    <div class="prediction-box">
-      <h3>Predict before the reveal</h3>
-      <label for="prediction-full-eve">If Eve measures every photon in a random Z or X basis, what error rate appears in matching Alice–Bob bases?
-        <select id="prediction-full-eve"><option value="">Choose an error-rate prediction</option><option value="25">25%</option><option value="every-wrong">50% — every wrong basis causes an error</option><option value="100">100%</option></select>
-      </label>
-      <label for="prediction-five-qber">If a link has 5% QBER, is Eve there?
-        <select id="prediction-five-qber"><option value="">Choose an explanation</option><option value="yes">Yes. This error rate proves Eve is present.</option><option value="no">No. This error rate proves only noise is present.</option><option value="cannot">The error rate cannot tell you.</option></select>
-      </label>
-      <button id="check-eve-predictions" type="button">Check both predictions</button>
-      <p id="eve-full-feedback" role="status" aria-live="polite">Predict the full-interception error rate.</p>
-      <p id="eve-qber-feedback" role="status" aria-live="polite">Decide what a 5% QBER can establish.</p>
-    </div>
+    <p class="scope-note">Every click uses fresh system randomness and independent per-link streams, not the public experiment seed. Replay seeds enter the exported report only after the reveal.</p>
 
     <div class="eve-links" role="group" aria-label="Two unidentified links">
       <article class="eve-link" aria-labelledby="link-0-title">
@@ -312,6 +300,19 @@
         <dl class="compact-stats"><div><dt>Observed X-test QBER</dt><dd id="link-1-qber">—</dd></div><div><dt>Teaching key</dt><dd id="link-1-key">—</dd></div><div><dt>Signals</dt><dd id="link-1-signals">—</dd></div></dl>
         <p id="link-1-status">No run yet.</p>
       </article>
+    </div>
+
+    <div class="prediction-box">
+      <h3>Predict before the reveal</h3>
+      <label for="prediction-full-eve">If Eve measures every photon in a random Z or X basis, what error rate appears in matching Alice–Bob bases?
+        <select id="prediction-full-eve"><option value="">Choose an error-rate prediction</option><option value="25">25%</option><option value="every-wrong">50% — every wrong basis causes an error</option><option value="100">100%</option></select>
+      </label>
+      <label for="prediction-five-qber">If a link has 5% QBER, is Eve there?
+        <select id="prediction-five-qber"><option value="">Choose an explanation</option><option value="yes">Yes. This error rate proves Eve is present.</option><option value="no">No. This error rate proves only noise is present.</option><option value="cannot">The error rate cannot tell you.</option></select>
+      </label>
+      <button id="check-eve-predictions" type="button">Check both predictions</button>
+      <p id="eve-full-feedback" role="status" aria-live="polite">Predict the full-interception error rate.</p>
+      <p id="eve-qber-feedback" role="status" aria-live="polite">Decide what a 5% QBER can establish.</p>
     </div>
     <fieldset class="eve-guess"><legend>Commit your guess before the reveal</legend>
       <label class="inline-choice" for="eve-guess-0"><input id="eve-guess-0" name="eve-guess" type="radio" value="0" disabled> Link 1 is Eve</label>

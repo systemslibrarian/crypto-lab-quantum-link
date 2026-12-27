@@ -55,6 +55,15 @@ const mutations = [
     title: 'unchanged controls preserve evidence while real changes retire it with an explanation',
     finding: /Expected:\s*2047[\s\S]*Received:\s*0/,
   },
+  {
+    id: 'play-eve-ignores-wrong-resend-state',
+    file: 'src/eve.ts',
+    before: 'const resent = preparePhoton({id:photon.id, aliceBit:result, aliceBasis:basisIndex, bobBasis:0});',
+    after: 'const resent = preparePhoton({id:photon.id, aliceBit:photon.bit, aliceBasis:photon.basisIndex, bobBasis:0});',
+    spec: 'e2e/eve.spec.ts',
+    title: 'the single-photon player demonstrates all four intercept-resend cases',
+    finding: /Wrong basis: Eve measures X and gets 1, resends X bit 1/,
+  },
 ];
 
 const digest = content => createHash('sha256').update(content).digest('hex');

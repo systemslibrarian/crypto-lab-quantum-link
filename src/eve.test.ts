@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { measurePhoton, transmitPhoton } from './channel';
 import { createEveChannel, readEveNotebook } from './eve';
 import { runEvePair } from './eve-comparison';
-import { reconcileFinite, seededRng, simulateFinite } from './engine';
+import type { EveRandomSource } from './eve-comparison';
+import { eveLinkStatus } from './eve-ui';
+import { extractFiniteKey, reconcileFinite, seededRng, simulateFinite } from './engine';
 import type { Bit, PhotonEvent, Rng } from './types';
 
 function sequence(values: number[]): Rng {
@@ -14,6 +16,18 @@ function hash(value: string): number {
   let h=2166136261;
   for (const ch of value) { h ^= ch.codePointAt(0) ?? 0; h=Math.imul(h,16777619); }
   return h>>>0;
+}
+function cryptoStream(seed: number): EveRandomSource {
+  const rng=seededRng(seed);
+  return {getRandomValues(array: Uint32Array<ArrayBuffer>): Uint32Array<ArrayBuffer> {
+    for(let index=0;index<array.length;index++)array[index]=Math.floor(rng()*4294967296);
+    return array;
+  }};
+}
+function choices(pair: ReturnType<typeof runEvePair>): number[][][] {
+  return pair.links.map(link=>link.run.events.map(event=>[
+    event.aliceBit,event.aliceBasisIndex,event.bobBasisIndex,Number(event.detected),event.bobBit ?? -1,
+  ]));
 }
 function intercepted(aliceBit: Bit, eveResult: Bit, bobRandom: number): {event:PhotonEvent; channel:ReturnType<typeof createEveChannel>} {
   // Alice Z, Eve X. The first Eve draw intercepts, the second chooses X,
@@ -153,18 +167,80 @@ test('simulated matched-basis QBER and Eve basis matches follow protocol predict
 });
 
 test('both comparison links traverse acquisition, Cascade, confirmation and extraction', () => {
-  const quiet=runEvePair('quiet','quantum-link-eve-1',0);
+  const quiet=runEvePair('quiet',cryptoStream(41));
   assert.equal(quiet.links[0].extraction.outputLength,480);
   assert.equal(quiet.links[1].extraction.outputLength,480);
-  assert.ok(quiet.links[0].notebook.length>0);
-  assert.equal(quiet.links[1].notebook.length,0);
-  assert.ok(quiet.links[0].notebook.some(row => row.basis!==row.aliceBasis && row.result!==row.aliceBit));
-  const loud=runEvePair('loud','quantum-link-eve-1',1);
+  assert.ok(quiet.links[quiet.evePosition].notebook.length>0);
+  assert.equal(quiet.links[1-quiet.evePosition].notebook.length,0);
+  assert.ok(quiet.links[quiet.evePosition].notebook.some(row => row.basis!==row.aliceBasis && row.result!==row.aliceBit));
+  const loud=runEvePair('loud',cryptoStream(42));
   assert.equal(loud.links[0].extraction.outputLength,0);
   assert.equal(loud.links[1].extraction.outputLength,0);
-  const full=runEvePair('full','quantum-link-eve-1',0);
+  const full=runEvePair('full',cryptoStream(43));
   assert.equal(full.links[0].run.status,'excessive-errors');
   assert.equal(full.links[0].extraction.outputLength,0);
+});
+
+test('unchanged settings produce fresh runs and independent Alice, Bob and loss choices on the two links', () => {
+  const first=runEvePair('loud');
+  const second=runEvePair('loud');
+  assert.notDeepEqual(first.seeds,second.seeds);
+  assert.notDeepEqual(choices(first),choices(second));
+  assert.notDeepEqual(choices(first)[0],choices(first)[1]);
+});
+
+test('anonymous position is drawn from crypto.getRandomValues with no public-seed input', () => {
+  function source(positionWord: number): EveRandomSource {
+    let first=true;
+    const fallback=cryptoStream(51);
+    return {getRandomValues(array: Uint32Array<ArrayBuffer>): Uint32Array<ArrayBuffer> {
+      if(first){first=false;array.fill(positionWord);return array;}
+      return fallback.getRandomValues(array);
+    }};
+  }
+  const first=runEvePair('loud',source(0));
+  const second=runEvePair('loud',source(0xffffffff));
+  assert.equal(first.evePosition,0);
+  assert.equal(second.evePosition,1);
+  assert.equal(runEvePair.length,1,'the comparison accepts a scenario and randomness, never a visible seed');
+});
+
+test('averaged over 16 fresh pairs, each link QBER agrees with f/4 within ±0.007', () => {
+  const random=cryptoStream(52),scenarioFraction=0.20,tolerance=0.007;
+  const totals=[{errors:0,samples:0},{errors:0,samples:0}];
+  for(let run=0;run<16;run++) {
+    const pair=runEvePair('loud',random);
+    pair.links.forEach((link,index)=>{
+      assert.notEqual(link.run.qber,null);
+      totals[index]!.errors+=link.run.sampleErrors;
+      totals[index]!.samples+=link.run.counts.sampled;
+    });
+  }
+  for(const [index,total] of totals.entries()) {
+    const observed=total.errors/total.samples;
+    assert.ok(Math.abs(observed-scenarioFraction/4)<=tolerance,
+      `Link ${index+1}: pooled QBER ${observed}, expected ${scenarioFraction/4} ± ${tolerance}`);
+  }
+});
+
+test('a reconciliation disclosure-cap stop is reported as an early stop', () => {
+  const loud=runEvePair('loud',cryptoStream(53));
+  const stopped=loud.links.find(link=>link.extraction.status==='leakage-cap-exceeded');
+  assert.ok(stopped,'the fixed loud fixture exercises the actual cap-exhaustion path');
+  assert.match(eveLinkStatus(stopped),/Stopped early: reconciliation exceeded its precommitted disclosure cap/);
+  assert.doesNotMatch(eveLinkStatus(stopped),/protocol completed with zero key/i);
+});
+
+test('disagreeing confirmation tags are reported as an early stop', () => {
+  const pair=runEvePair('quiet',cryptoStream(54));
+  const link=pair.links[0];
+  const correctedBob=link.reconciliation.correctedBob.slice();
+  correctedBob[0]=correctedBob[0]!^1;
+  const extraction=extractFiniteKey(link.run,{...link.reconciliation,correctedBob},seededRng(55));
+  assert.equal(extraction.status,'agreement-failed');
+  assert.equal(extraction.agreement,false);
+  assert.match(eveLinkStatus({...link,extraction}),/Stopped early: independent confirmation tags disagree/);
+  assert.doesNotMatch(eveLinkStatus({...link,extraction}),/protocol completed with zero key/i);
 });
 
 test('optional channels leave both preserved no-Eve fixtures byte-for-byte unchanged', () => {

@@ -27,11 +27,11 @@ const exercise: StudentExercise<number[]> = {
   inputHint:
     `Return exactly ${CHALLENGE_PHOTONS} bytes: byte i is your binary guess for Alice’s bit on photon i, for example bytes([0, 1, 1, 0, …]).`,
   apiHint:
-    `Call results = oracle.measure(angles), then oracle.resend(resend_angles), with one finite angle in degrees per photon. Aligned batches may contain 1 to 1,000 angles. measure returns only a list of 0/1 results; resend returns None. Z uses 0° and 90°, X uses 45° and 135°, and a 22.5° measurement is halfway between them. Resend exactly one angle per result before another measurement batch.`,
+    `Call results = oracle.measure(angles), then oracle.resend(resend_angles), with one finite angle in degrees per photon. Aligned batches may contain 1 to 1,000 angles. measure returns only a list of 0/1 results; resend returns None. For example, Z uses 0° and 90°, while X uses 45° and 135°. Resend exactly one angle per result before another measurement batch.`,
   metric: {
     kind: 'recovery',
     explanation:
-      `Success rate: the share of fresh games with exactly ${CHALLENGE_PHOTONS} binary guesses, ${CHALLENGE_PHOTONS} completed measurement/resend pairs, and at least ${CHALLENGE_WIN_CORRECT} correct guesses. Random Z/X measurement recovers 75% on average and wins with exact probability 0.00010898019880888, about 1 in 9,176. The 22.5° worked attack recovers cos²(22.5°) = 85.355% on average. Resending the measured outcome state causes 25% QBER on average; that disturbance is reported but does not decide the win.`,
+      `Success rate: the share of fresh games with exactly ${CHALLENGE_PHOTONS} binary guesses, ${CHALLENGE_PHOTONS} completed measurement/resend pairs, and at least ${CHALLENGE_WIN_CORRECT} correct guesses. Random Z/X measurement recovers 75% on average and wins with exact probability 0.00010898019880888, about 1 in 9,176. Resending the measured outcome state causes disturbance, reported as QBER, but that disturbance does not decide the win.`,
   },
   card: {
     construction:
@@ -41,9 +41,9 @@ const exercise: StudentExercise<number[]> = {
     budget:
       `${CHALLENGE_MEASUREMENT_LIMIT} measurements and ${CHALLENGE_RESEND_LIMIT} resends, using aligned angle lists and alternating measure then resend batches. Batching stays within the shared runtime’s 1,024-message limit. A second measurement batch before resend, an extra photon, a mismatched list, an invalid angle, a wrong result type or length, an exception, or more than 4 seconds ends the game as an error, never as a win.`,
     predict:
-      'What is your accuracy if you choose Z or X at random? What if you always measure at 22.5°? What QBER does resending the measured outcome state cause?',
+      'What is your accuracy if you choose Z or X at random? Can any fixed measurement angle beat that strategy? What QBER does resending the measured outcome state cause?',
     notes: [
-      'The angle is half the Bloch-sphere angle. At 22.5°, the probability that Eve’s result equals either a Z or X preparation is cos²(22.5°). A wrong-basis resend leaves Bob with one chance in two of changing Alice’s bit.',
+      'The polarization angle is half the Bloch-sphere angle. For a neutral example, measuring at 0° reproduces a Z preparation exactly and gives either result with equal probability for an X preparation.',
       'This is the standard intercept-resend teaching model, not a claim about every physical QKD system or every possible attack.',
     ],
   },
@@ -51,7 +51,7 @@ const exercise: StudentExercise<number[]> = {
   python: {
     starter,
     apiHint:
-      `def recover(oracle) -> bytes: results = oracle.measure([22.5] * ${CHALLENGE_PHOTONS}); oracle.resend([22.5 + 90 * result for result in results]). Return exactly ${CHALLENGE_PHOTONS} bytes, each 0 or 1.`,
+      `def recover(oracle) -> bytes: results = oracle.measure([0] * ${CHALLENGE_PHOTONS}); oracle.resend([90 * result for result in results]). Return exactly ${CHALLENGE_PHOTONS} bytes, each 0 or 1. This neutral Z-basis example is a starting point, not the worked solution.`,
   },
   worked: {
     source: 'async function attack(_oracle) { return new Uint8Array(1000); }',
@@ -85,7 +85,7 @@ export function mountQuantumLinkChallenge(panel: HTMLElement): StudentWorkspace 
     classroom: {
       title: 'A classroom experiment',
       steps: [
-        'Derive the accuracy when Eve chooses Z or X at random, then when she measures every photon at 22.5°.',
+        'Derive the accuracy when Eve chooses Z or X at random, then investigate whether another fixed angle can improve it.',
         'Predict how often each strategy wins at least 800 of 1,000 bits.',
         'Resend the state corresponding to Eve’s actual result and derive the caused QBER.',
         'Run 10 games and compare the measured accuracy and QBER with your derivation.',

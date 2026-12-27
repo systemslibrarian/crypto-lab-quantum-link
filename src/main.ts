@@ -35,7 +35,7 @@ const state = {
   comparing:{a:null as Summary|null,b:null as Summary|null},
   learned:{measure:false,sift:false,scale:false}, scalingAttempted:false
 };
-const eveExhibit=mountEveExhibit(()=>input('experiment-seed').value);
+const eveExhibit=mountEveExhibit();
 mountQuantumLinkChallenge(el('challenge'));
 const manualSteps = [
   ['Choose a bit','Alice chooses a classical bit.'],
