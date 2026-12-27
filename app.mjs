@@ -547,9 +547,12 @@ listen('repeat-runs', 'click', repeatRuns);
 listen('save-run-a', 'click', () => saveComparison('a'));
 listen('save-run-b', 'click', () => saveComparison('b'));
 listen('download-report', 'click', downloadReport);
-['pulse-count', 'loss-rate', 'noise-rate', 'sample-fraction', 'experiment-seed'].forEach(id => {
+['pulse-count', 'loss-rate', 'noise-rate', 'sample-fraction'].forEach(id => {
   listen(id, 'change', () => { updateControlLabels(); resetRun(); });
 });
+// Invalidate on typing, before a later click can blur the seed field and move
+// the run controls between pointer-down and click.
+listen('experiment-seed', 'input', resetRun);
 document.querySelectorAll('#preset-controls [data-preset]').forEach(button => {
   button.addEventListener('click', () => {
     const presets = { clear: [0, 0], lossy: [70, 0], noisy: [10, 5] };
