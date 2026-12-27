@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { defineConfig } from 'vitest/config';
 import pyodideAssets from 'crypto-lab-hidden-bit/vite-pyodide';
 import pythonKit from 'crypto-lab-hidden-bit/vite-python-kit';
@@ -28,12 +30,14 @@ export default defineConfig({
         return html.replaceAll('%VITE_COMMIT_SHA%', commit);
       }
     },
-    generateBundle(_options, bundle) {
-      const assets = Object.entries(bundle)
-        .filter(([path]) => /\.(?:js|css)$/.test(path))
-        .map(([path, file]) => {
-          const source = file.type === 'chunk' ? file.code : file.source;
-          const bytes = typeof source === 'string' ? Buffer.from(source, 'utf8') : Buffer.from(source);
+    writeBundle(outputOptions, bundle) {
+      const directory = outputOptions.dir;
+      if (!directory) throw new Error('The deployment evidence plugin requires an output directory.');
+      // Hash the final files after every plugin's write, not generateBundle's intermediate chunks.
+      const assets = Object.keys(bundle)
+        .filter(path => /\.(?:js|css)$/.test(path))
+        .map(path => {
+          const bytes = readFileSync(resolve(directory, path));
           return {
             path,
             bytes: bytes.length,
@@ -41,11 +45,10 @@ export default defineConfig({
             mime: path.endsWith('.css') ? 'text/css' : 'text/javascript'
           };
         });
-      this.emitFile({
-        type: 'asset',
-        fileName: 'deployment.json',
-        source: JSON.stringify({ schema: 1, commit, assets }, null, 2) + '\n'
-      });
+      writeFileSync(
+        resolve(directory, 'deployment.json'),
+        JSON.stringify({ schema: 1, commit, assets }, null, 2) + '\n',
+      );
     }
   }],
   test: {

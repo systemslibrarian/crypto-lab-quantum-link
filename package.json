@@ -6,7 +6,7 @@
   "description": "An inspectable BB84 teaching lab with finite-key accounting, reconciliation, and one-time-pad key consumption.",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "npm run reading:check && tsc --noEmit && vite build",
+    "build": "npm run reading:check && tsc --noEmit && vite build && node scripts/check-dist-manifest.mjs",
     "preview": "vite preview",
     "test": "npm run test:legacy && npm run test:unit && npm run test:python",
     "test:legacy": "node scripts/run-legacy-tests.mjs",

@@ -129,7 +129,7 @@ The signal cap is 100,000. The ledger renders 24 rows per page. Reconciliation s
 
 Toeplitz multiplication packs exact GF(2) operations into 32-bit words. The scalar implementation remains available as a regression reference. Long operations yield before calculation so the busy state paints; repeated batches yield between runs and discard cancelled results.
 
-The measured production bundle contains **178,983 initial JavaScript/CSS bytes**. Deferred Challenge assets total **13,487,396 bytes**: the 26,265-byte runtime loader, 13,411,533 bytes of self-hosted Pyodide 314.0.8 files, and the 49,598-byte native Python kit. The Python runtime is deferred until Run; no CDN request is made.
+The measured production bundle contains **178,937 initial JavaScript/CSS bytes**. Deferred Challenge assets total **13,487,396 bytes**: the 26,265-byte runtime loader, 13,411,533 bytes of self-hosted Pyodide 314.0.8 files, and the 49,598-byte native Python kit. The Python runtime is deferred until Run; no CDN request is made.
 
 ## Source layout
 
