@@ -47,11 +47,14 @@ test('the quick batch action starts a paused batch and selects its settings stag
 test('a manual photon replaces both bench and record without changing batch evidence', async ({ page }) => {
   await visit(page);
   await page.locator('#run-experiment').click();
-  const counts = async () => ({
-    transmitted: await page.locator('#count-transmitted').textContent(),
-    detected: await page.locator('#count-detected').textContent(),
-    sifted: await page.locator('#count-sifted').textContent(),
-  });
+  await expect(page.locator('#run-status')).toContainText(/Batch acquired/i);
+  await expect(page.locator('#count-transmitted')).toHaveText('1');
+  // Read one settled DOM snapshot so batch acquisition cannot split the counters.
+  const counts = () => page.evaluate(() => ({
+    transmitted: document.getElementById('count-transmitted')!.textContent,
+    detected: document.getElementById('count-detected')!.textContent,
+    sifted: document.getElementById('count-sifted')!.textContent,
+  }));
   const before = await counts();
   await openStage(page, 'photon');
   await page.locator('#manual-alice-bit').selectOption('0');

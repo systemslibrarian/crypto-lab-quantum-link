@@ -1,0 +1,338 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Permanent summary of a failed read-only catalog registration preparation; not an accepted integration or an apply-ready patch.",
+  "status": "CHECKS_FAILED",
+  "reviewedLocalDate": "2026-12-26",
+  "timeZone": "America/New_York",
+  "preparedAtUtc": "2026-12-27T01:35:29.519Z",
+  "externalRefsUpdatedByThisWork": [],
+  "sourcePins": {
+    "crypto-lab": "c5406b540a0c7e1d2d9c784601bef3cdc8e020d6",
+    "crypto-counsel": "27e5a0c23a288bfa2c489acc575b3ff2a066b163",
+    "crypto-lab-quantum-link": "8802f068c12e13b9d57ee1e2be5a1e5202e2fe35"
+  },
+  "fleetCheckoutCount": 277,
+  "commands": [
+    {
+      "label": "metadata-tool-dependencies",
+      "command": "npm ci --prefix tools",
+      "exitCode": 0,
+      "log": "metadata-tool-dependencies.log"
+    },
+    {
+      "label": "metadata-browser",
+      "command": "node tools/node_modules/playwright/cli.js install chromium",
+      "exitCode": 0,
+      "log": "metadata-browser.log"
+    },
+    {
+      "label": "catalog-evidence-write",
+      "command": "node tools/catalog-evidence.js write --lab crypto-lab-quantum-link",
+      "exitCode": 0,
+      "log": "catalog-evidence-write.log"
+    },
+    {
+      "label": "lab-dates-write",
+      "command": "node tools/lab-dates.js",
+      "exitCode": 0,
+      "log": "lab-dates-write.log"
+    },
+    {
+      "label": "level-write",
+      "command": "node tools/level-sync.js",
+      "exitCode": 0,
+      "log": "level-write.log"
+    },
+    {
+      "label": "port-registry-write",
+      "command": "node tools/port-sync.js",
+      "exitCode": 0,
+      "log": "port-registry-write.log"
+    },
+    {
+      "label": "dispatch-census-add",
+      "command": "node tools/dispatch-census.js write --lab crypto-lab-quantum-link",
+      "exitCode": 0,
+      "log": "dispatch-census-add.log"
+    },
+    {
+      "label": "challenge-navigation-metadata-report",
+      "command": "node tools/challenge-check.js --json docs/challenge-verification.json",
+      "exitCode": 1,
+      "log": "challenge-navigation-metadata-report.log"
+    },
+    {
+      "label": "generate-catalog-sync.js",
+      "command": "node tools/catalog-sync.js",
+      "exitCode": 0,
+      "log": "generate-catalog-sync.js.log"
+    },
+    {
+      "label": "generate-readme-sync.js",
+      "command": "node tools/readme-sync.js",
+      "exitCode": 0,
+      "log": "generate-readme-sync.js.log"
+    },
+    {
+      "label": "generate-teach-build.js",
+      "command": "node tools/teach-build.js",
+      "exitCode": 1,
+      "log": "generate-teach-build.js.log"
+    }
+  ],
+  "requiredLiveSiteCount": 64,
+  "requiredLiveFailureCount": 10,
+  "requiredLiveFailures": [
+    "FAIL LIVE-ASSERTION rsa-educational: LIVE-BUILD: Served asset differs from the reviewed build at cb0019cef29dc4015545100fb3491b83bbc1d536: https://systemslibrarian.github.io/crypto-lab-rsa-educational/rsa-educational-python-kit.zip",
+    "FAIL LIVE-ASSERTION oram-vault: LIVE-BUILD: Served asset differs from the reviewed build at 12fcc4f7b9cbc1b83389d4102de939ec41b8298e: https://systemslibrarian.github.io/crypto-lab-oram-vault/oram-vault-python-kit.zip",
+    "FAIL LIVE-ASSERTION ot-gate: LIVE-BUILD: Served asset differs from the reviewed build at be3cc31f67a6d89218b5566f951f6d7e48dfa6ec: https://systemslibrarian.github.io/crypto-lab-ot-gate/ot-gate-python-kit.zip",
+    "FAIL LIVE-ASSERTION pseudorandom-code: READING-PAPERS: Visible entry labels/order differ from the pinned list.",
+    "FAIL LIVE-ASSERTION attribute-gate: LIVE-ASSET: https://systemslibrarian.github.io/crypto-lab-attribute-gate/assets/index-2TakOeTc.js returned 404.",
+    "FAIL LIVE-ASSERTION dedup-vault: LIVE-ASSET: https://systemslibrarian.github.io/crypto-lab-dedup-vault/assets/index-BMV73FNK.js returned 404.",
+    "FAIL LIVE-ASSERTION feistel-forge: READING-PAPERS: Visible entry labels/order differ from the pinned list.",
+    "FAIL LIVE-ASSERTION format-ward: LIVE-ASSET: https://systemslibrarian.github.io/crypto-lab-format-ward/assets/index-CuNSYSYM.js returned 404.",
+    "FAIL LIVE-ASSERTION ggh-trapdoor: LIVE-BUILD: Served asset differs from the reviewed build at c324e70adb1a1817bbcd27bdd5b80e167a6adeec: https://systemslibrarian.github.io/crypto-lab-ggh-trapdoor/ggh-trapdoor-python-kit.zip",
+    "FAIL LIVE-ASSERTION hqc-timing: LIVE-BUILD: Served asset differs from the reviewed build at f7aef3eb0819f70c0af22e08ccf19e102af1e25d: https://systemslibrarian.github.io/crypto-lab-hqc-timing/hqc-timing-python-kit.zip"
+  ],
+  "blockingGeneratorMessage": "ERROR CHALLENGE-DISCOVERY: A successful full-scope docs/challenge-verification.json is required before publishing a completed owner.",
+  "notRun": [
+    "generate-news-build.js",
+    "generate-findability.js",
+    "generate-llms.js",
+    "generate-knowledge-map.js",
+    "counsel registration preparation, overview/count generation, and validation",
+    "fleet-sync",
+    "dispatch-comment-sync",
+    "dispatch-census check",
+    "readme-sync check",
+    "catalog-sync check",
+    "concept-sync",
+    "llms-sync",
+    "news-build check",
+    "findability check",
+    "knowledge-map-sync",
+    "teach-build check",
+    "level-sync check",
+    "lab-dates check",
+    "port-sync check",
+    "dispatch-sync",
+    "theme-sync",
+    "gate-sync",
+    "deploy-sync",
+    "corpus-sync",
+    "catalog-evidence verify --lab crypto-lab-quantum-link",
+    "read-only protection-census --labs crypto-lab-quantum-link --json",
+    "canonical depth-audit export and test-invocation --partial-json with target/source/invocation assertions",
+    "final repository base-hash preservation guard"
+  ],
+  "candidateSummary": {
+    "repositories": [
+      "crypto-lab"
+    ],
+    "files": 15,
+    "counselFiles": 0,
+    "readyToApply": false
+  },
+  "candidateFiles": [
+    {
+      "repo": "crypto-lab",
+      "path": "CATALOG.md",
+      "bytes": 2372048,
+      "sha256": "6a17b7c7b1359518e802d66a30ca2fcee7b0311ed5cc72caa6af3b65704db93e",
+      "gitBlob": "9ff4434646df0fe1e5b2e9a12365f34a8e9d8eed",
+      "status": " M"
+    },
+    {
+      "repo": "crypto-lab",
+      "path": "LEVELS-REVIEW.md",
+      "bytes": 49294,
+      "sha256": "c8109a6ea548745326513218b81c6e9469c8e8f73e64e0c2e52c362c35ef4464",
+      "gitBlob": "727c683ef0c58c80f2dd419e9ba806ae4cab4f62",
+      "status": " M"
+    },
+    {
+      "repo": "crypto-lab",
+      "path": "README.md",
+      "bytes": 156001,
+      "sha256": "387db658112008a52f70e244a8df1ecaeb33becdbc2e56f1682c284980b76720",
+      "gitBlob": "3bb5e4a51f2729502094fe07d13991a98744015f",
+      "status": " M"
+    },
+    {
+      "repo": "crypto-lab",
+      "path": "concept-coverage.md",
+      "bytes": 163272,
+      "sha256": "24a0572345809e7508b2b3d8884847346c49fd4e33027f055a114b9af829cee4",
+      "gitBlob": "f73378e90fa57d94e57fa3d623b78e154e7205cb",
+      "status": " M"
+    },
+    {
+      "repo": "crypto-lab",
+      "path": "docs/accuracy-findings.md",
+      "bytes": 167080,
+      "sha256": "534a47c48e1e72b4e52ee3b7c3a3c49bea4fa0de38ee2cd53340b0cc36733047",
+      "gitBlob": "a6ca1a5ad948c3515deb49cd987b9927cba7699d",
+      "status": " M"
+    },
+    {
+      "repo": "crypto-lab",
+      "path": "docs/challenge-coverage.md",
+      "bytes": 132672,
+      "sha256": "2ecafebd584bf62797c7eb505a609d227b084021270aefd551717abfa4479d61",
+      "gitBlob": "ede59d7695f72d41486efeb7207308afa6928ad6",
+      "status": " M"
+    },
+    {
+      "repo": "crypto-lab",
+      "path": "docs/challenge-verification.json",
+      "bytes": 548421,
+      "sha256": "38e7ddbcb836436bc42c2651a44c9aa64950fc064d4647e444c94ad52c209e6d",
+      "gitBlob": "e70257bbcb58eab48362e63997f4604b530e97ec",
+      "status": " M"
+    },
+    {
+      "repo": "crypto-lab",
+      "path": "index.html",
+      "bytes": 1321398,
+      "sha256": "98ec594ff84407fc4ca1ddee3f9a7ccdc151314003ff75db76928597495933f5",
+      "gitBlob": "55b6273be952b65101c18d72ec180cfa278df507",
+      "status": " M"
+    },
+    {
+      "repo": "crypto-lab",
+      "path": "tools/catalog-reviewed.json",
+      "bytes": 569890,
+      "sha256": "44422f7513c983b00ef59e8f62a6baec3126f70b6e111b2a179c3a67a60f0b8a",
+      "gitBlob": "333ed1de4d1b3c819a914098e75feef991f56c3a",
+      "status": " M"
+    },
+    {
+      "repo": "crypto-lab",
+      "path": "tools/challenge-check.js",
+      "bytes": 51724,
+      "sha256": "f881d8c834de77775c6263d3828d1d6a6e03b0913b037d44cf8ed760e8ea375b",
+      "gitBlob": "a126b3cb1296e8f3acd421077b1f3e39dc232c45",
+      "status": " M"
+    },
+    {
+      "repo": "crypto-lab",
+      "path": "tools/challenge-manifest.json",
+      "bytes": 534658,
+      "sha256": "c8885b88cd44e710841317eab4e6c4b4591ae3404e4a510e0ab01f9a180e3c8c",
+      "gitBlob": "04a0b78f5bbbedb3afb8b6479904de950ec1f9a4",
+      "status": " M"
+    },
+    {
+      "repo": "crypto-lab",
+      "path": "tools/dispatch-census.json",
+      "bytes": 8874,
+      "sha256": "da85e8b7970bf78af5f914335279b5e37d6b51dc290493484ad112343020fc5a",
+      "gitBlob": "6c859faebe08f22054af541325997dd281d08029",
+      "status": " M"
+    },
+    {
+      "repo": "crypto-lab",
+      "path": "tools/lab-dates.json",
+      "bytes": 70641,
+      "sha256": "73e40398d4157bbc4c5f5675852801479eb0d6deb6f374e1e5329a881204bdfc",
+      "gitBlob": "b1094726a7b325a01737cc7af457f722660b9a01",
+      "status": " M"
+    },
+    {
+      "repo": "crypto-lab",
+      "path": "tools/lab-levels.json",
+      "bytes": 61818,
+      "sha256": "31f5bf3859831a53e0094e618049efd65b21b22b58acfa70ca8be89e709235cd",
+      "gitBlob": "25f1ba4a348c8f88e78ea43ed0e7d692940e4d2c",
+      "status": " M"
+    },
+    {
+      "repo": "crypto-lab",
+      "path": "tools/playwright-ports.json",
+      "bytes": 15671,
+      "sha256": "b27a5bdd648761875232363bc0a685e22cd6e266e73570249fc49f8d4f925048",
+      "gitBlob": "146daf80c0dbbd683eb4faacc330fac786a4619c",
+      "status": " M"
+    }
+  ],
+  "registrationChoices": {
+    "tier": "C",
+    "tierBasis": "no Challenge",
+    "readingStatus": "in-progress",
+    "matchedCatalogIds": [
+      "CL30894",
+      "ARX-1407.3257v2",
+      "TP421"
+    ],
+    "unresolvedCatalogIds": [
+      "IBM Quantum module",
+      "ETSI GS QKD 005 V1.1.1",
+      "Tomamichel et al., 10.1038/ncomms1631"
+    ],
+    "creditedAlgorithms": [
+      "BB84",
+      "One-time pad",
+      "Toeplitz extractor"
+    ],
+    "referencesOnly": [
+      "E91"
+    ],
+    "excludedToolingCredits": [
+      "SHA-256",
+      "SHA-1"
+    ],
+    "excludedToolingReferences": [
+      "SHA-256",
+      "SHA-1",
+      "SNOW 2.0"
+    ]
+  },
+  "portRegistry": {
+    "originalRows": 270,
+    "candidateRows": 272,
+    "allOriginalRowsPreserved": true,
+    "additions": [
+      {
+        "repo": "crypto-lab-structure-lens",
+        "port": 4692,
+        "declaredSourceBlob": "280703a195b3c4f5e626599311f4df82bf2e3bc2"
+      },
+      {
+        "repo": "crypto-lab-quantum-link",
+        "port": 4800
+      }
+    ],
+    "duplicatePorts": 0
+  },
+  "artifact": {
+    "repository": "systemslibrarian/crypto-lab-quantum-link",
+    "runId": 52038198711,
+    "jobId": 160900545060,
+    "id": 17947526820,
+    "runUrl": "https://github.com/systemslibrarian/crypto-lab-quantum-link/actions/runs/52038198711",
+    "url": "https://github.com/systemslibrarian/crypto-lab-quantum-link/actions/runs/52038198711/artifacts/17947526820",
+    "zipBytes": 1663759,
+    "zipSha256": "920fb7d4c53361ffc8bc1b12f6936bae3882ffae3907be5b014afe8fd43b5bf5",
+    "expiresAtUtc": "2027-01-10T01:40:48Z",
+    "contents": [
+      "manifest.json",
+      "fleet-snapshot.json",
+      "logs/",
+      "source-review.json",
+      "incidental-port-registration.json",
+      "crypto-lab.diff",
+      "crypto-counsel.diff",
+      "files/crypto-lab/"
+    ],
+    "retrievalRunId": 52039740796,
+    "retrievalRunUrl": "https://github.com/systemslibrarian/crypto-lab-quantum-link/actions/runs/52039740796",
+    "retrievalChunks": 352,
+    "retrievalFileCount": 15,
+    "retrievalDoesNotChangeOriginalGateResult": true
+  },
+  "supersededPartialAttempt": {
+    "runId": 52037272318,
+    "artifactId": 17947415144,
+    "reason": "Superseded: the original assertion expected one new port, while the canonical registry writer discovered two; that earlier artifact is not the candidate documented here."
+  }
+}
