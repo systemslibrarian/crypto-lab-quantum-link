@@ -33,10 +33,14 @@ export async function setPercent(page: Page, selector: string, value: number): P
 
 export async function configureBatch(
   page: Page,
-  options: { cap?: number; seed?: string; noise?: number; loss?: number } = {},
+  options: { cap?: number; n?: number; k?: number; seed?: string; noise?: number; loss?: number } = {},
 ): Promise<void> {
   await openStage(page, 'experiment');
   await page.locator('#pulse-count').selectOption(String(options.cap ?? 1024));
+  await page.locator('#key-target').fill(String(options.n ?? 230));
+  await page.locator('#key-target').press('Tab');
+  await page.locator('#test-target').fill(String(options.k ?? 230));
+  await page.locator('#test-target').press('Tab');
   await page.locator('#experiment-seed').fill(options.seed ?? 'qa-normal-channel');
   await page.locator('#experiment-seed').press('Tab');
   await setPercent(page, '#loss-rate', options.loss ?? 0);
@@ -55,12 +59,17 @@ export async function completeBatch(page: Page): Promise<void> {
 
 /** Open a disclosure only through its summary, including nested disclosures. */
 export async function openDisclosures(page: Page, scope = 'body'): Promise<void> {
-  const summaries = page.locator(scope + ' details:not([open]) > summary:visible');
-  while (await summaries.count()) {
-    const summary = summaries.first();
-    const details = summary.locator('..');
-    await summary.click();
-    await expect(details).toHaveAttribute('open', '');
+  const disclosures = page.locator(scope + ' details');
+  for (let index = 0; index < await disclosures.count(); index++) {
+    // Opening a disclosure changes :not([open]); its stable DOM index does not.
+    // Keep that identity for the post-click assertion instead of selecting the
+    // next closed disclosure after the native summary action.
+    const details = disclosures.nth(index);
+    const summary = details.locator(':scope > summary');
+    if (await summary.isVisible() && await details.getAttribute('open') === null) {
+      await summary.click();
+      await expect(details).toHaveAttribute('open', '');
+    }
   }
 }
 

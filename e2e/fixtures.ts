@@ -19,7 +19,7 @@ export async function visit(page: Page): Promise<void> {
 
 export async function preparePad(page: Page, navigate = true): Promise<void> {
   if (navigate) await visit(page);
-  await configureBatch(page, { cap: 32768, seed: 'qa-positive-finite-key' });
+  await configureBatch(page, { cap: 32768, n: 7372, k: 7372, seed: 'qa-positive-finite-key' });
   await completeBatch(page);
   await openStage(page, 'reconcile');
   await expect(page.locator('#reconcile-button')).toBeEnabled();

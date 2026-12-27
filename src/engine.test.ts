@@ -2,7 +2,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import {
   seededRng, binaryEntropy, phaseEntropy, makePlan, finiteKeyBudget, simulateFinite,
-  adaptiveCascade, reconcileFinite, toeplitzPacked, extractFiniteKey, projectKey, recommendSignalCap,
+  adaptiveCascade, reconcileFinite, toeplitzPacked, extractFiniteKey, projectKey, recommendBlock,
   createOtpState, encryptOtp, decryptOtp,
 } from './engine';
 import { preparePhoton, transmitPhoton, measureAtBob, measurePhoton } from './channel';
@@ -28,6 +28,20 @@ test('published-bound numerical fixtures', () => {
   close(b.mu,.0551422253805123);
   close(b.rawLength,4090.937009155794,1e-9);
   assert.equal(b.outputLength,4090);
+  // Additional independently supplied worksheet vectors. Epsilon_sec is
+  // squared in the cost; no 32-bit tag or separate security margin is added.
+  for (const [n,qTol,leakBits,expected,rounded] of [
+    [460,.02,45,-37.64121174735287,0],
+    [900,.02,90,92.51087864389038,92],
+    [4500,.02,440,1857.428855284122,1857],
+    [4500,.07,1550,120.20278314853454,120],
+    [22500,.07,7750,3662.7082890828187,3662],
+  ]) {
+    const value = finiteKeyBudget({n,k:n,qTol,leakBits,epsSec:1e-6,epsCor:1e-6});
+    close(value.rawLength,expected,1e-8);
+    assert.equal(value.outputLength,rounded);
+    assert.equal(value.agreementTagBits,20);
+  }
 });
 test('binary entropy is clipped above one half for the phase bound', () => {
   close(binaryEntropy(.01),.08079313589591118);
@@ -51,32 +65,37 @@ test('observations decide pass or abort without replacing the committed toleranc
   assert.equal(finiteKeyBudget({...input,observedQber:.0201}).status,'excessive-errors');
   assert.equal(finiteKeyBudget({...input,observedQber:.0201}).outputLength,0);
 });
-test('plan is fixed before acquisition and both small default forecasts yield zero', () => {
-  const plan = makePlan({pulses:1024,loss:.1,noise:.01});
+test('explicit quotas are fixed before acquisition and independent of the signal cap', () => {
+  const plan = makePlan();
   assert.ok(Object.isFrozen(plan));
-  assert.equal(plan.keyTarget,207);
-  assert.equal(plan.testTarget,207);
-  assert.equal(plan.leakCap,75);
+  assert.equal(plan.keyTarget,900);
+  assert.equal(plan.testTarget,900);
+  assert.equal(plan.signalCap,100000);
+  assert.equal(plan.leakCap,271);
   assert.equal(plan.confirmationBits,20);
-  const a = projectKey({pulses:1024,loss:.1,noise:.01});
-  const b = projectKey({pulses:2048,loss:.1,noise:.01});
-  assert.equal(a.kind,'forecast');
-  assert.equal(a.budget.outputLength,0);
-  assert.equal(b.budget.outputLength,0);
-  assert.equal(b.plan.keyTarget,414);
-  assert.equal(b.plan.leakCap,134);
-  close(a.budget.rawLength,-130.27565231868783);
+  assert.equal(plan.basisProbability,.5);
+  const short = projectKey({n:4500,k:4500,pulses:1024,loss:.1,noise:.01});
+  const long = projectKey({n:4500,k:4500,pulses:100000,loss:.1,noise:.01});
+  assert.deepEqual(short.budget,long.budget);
+  assert.equal(short.budget.outputLength,1008);
+  assert.equal(short.plan.keyTarget,4500);
+  assert.equal(short.plan.testTarget,4500);
+  assert.equal(short.plan.leakCap,1289);
+  close(short.approximateSignalsForQuotas,20000,1e-8);
 });
-test('larger forecasts expose finite costs instead of promising linear growth', () => {
-  const a = projectKey({pulses:16384,loss:.1,noise:.01});
-  const b = projectKey({pulses:32768,loss:.1,noise:.01});
+test('larger precommitted blocks expose finite costs instead of promising linear growth', () => {
+  const a = projectKey({n:3317,k:3317,loss:.1,noise:.01});
+  const b = projectKey({n:6635,k:6635,loss:.1,noise:.01});
   assert.equal(a.budget.outputLength,586);
   assert.equal(b.budget.outputLength,1836);
   assert.notEqual(b.budget.outputLength,2*a.budget.outputLength);
-  const suggestion = recommendSignalCap({pulses:1024,loss:.1,noise:.01},88);
+  const suggestion = recommendBlock({n:900,k:900,pulses:100000,loss:.1,noise:.01},88);
+  assert.equal(suggestion.n,3000);
+  assert.equal(suggestion.k,3000);
   assert.equal(suggestion.signalCap,16384);
-  assert.equal(suggestion.outputLength,586);
-  assert.equal(recommendSignalCap({pulses:1024,noise:.05,qTol:.02},88).signalCap,null);
+  assert.ok(suggestion.outputLength >= 88);
+  assert.equal(recommendBlock({n:900,k:900,noise:.05,qTol:.02},88).n,null);
+  assert.equal(recommendBlock({n:0,k:900},88).n,null);
 });
 test('acquisition uses only Z matches as key and only X matches as tests', () => {
   const run = simulateFinite({pulses:8192,loss:.1,noise:0},seededRng(42));
@@ -102,7 +121,7 @@ test('acquisition uses only Z matches as key and only X matches as tests', () =>
   assert.equal(run.budget.k,run.plan.testTarget);
 });
 test('seeded quota acquisition is reproducible', () => {
-  const config = {pulses:2048,loss:.1,noise:.01};
+  const config = {n:230,k:230,pulses:2048,loss:.1,noise:.01};
   assert.deepEqual(simulateFinite(config,seededRng(42)),simulateFinite(config,seededRng(42)));
   assert.notDeepEqual(simulateFinite(config,seededRng(42)),simulateFinite(config,seededRng(43)));
 });
@@ -128,7 +147,7 @@ test('measurement and ordinary readout noise occur on Bob side', () => {
   assert.equal(measurePhoton({aliceBit:0,aliceBasis:0,bobBasis:1},() => .999).bobBit,1);
 });
 test('no test bits and an acquisition shortfall refuse release explicitly', () => {
-  const run = simulateFinite({pulses:256,loss:0,noise:0},() => 0);
+  const run = simulateFinite({n:57,k:57,pulses:256,loss:0,noise:0},() => 0);
   assert.equal(run.counts.sampled,0);
   assert.equal(run.qber,null);
   assert.equal(run.status,'insufficient-statistics');
@@ -176,7 +195,7 @@ test('trace truncation never truncates disclosure accounting', () => {
   assert.equal(result.leakBits + result.paddingBits,500);
 });
 test('reconciliation stops before exceeding its precommitted disclosure cap', () => {
-  const base = simulateFinite({pulses:2048,loss:0,noise:0},seededRng(1));
+  const base = simulateFinite({n:460,k:460,pulses:2048,loss:0,noise:0},seededRng(1));
   const run = {...base,plan:{...base.plan,leakCap:1}};
   const result = reconcileFinite(run,seededRng(2));
   assert.equal(result.status,'leakage-cap-exceeded');
@@ -187,7 +206,7 @@ test('reconciliation stops before exceeding its precommitted disclosure cap', ()
   assert.equal(extracted.outputLength,0);
 });
 test('confirmation is independently calculated and a tag mismatch releases nothing', () => {
-  const run = simulateFinite({pulses:32768,loss:0,noise:0},seededRng(42));
+  const run = simulateFinite({n:7372,k:7372,pulses:32768,loss:0,noise:0},seededRng(42));
   const correction = reconcileFinite(run,seededRng(128));
   correction.correctedBob[0] ^= 1;
   const result = extractFiniteKey(run,correction,seededRng(5));
@@ -198,7 +217,7 @@ test('confirmation is independently calculated and a tag mismatch releases nothi
   assert.deepEqual(result.bobKeyBits,[]);
 });
 test('zero finite budget never falls back to reconciled bits', () => {
-  const run = simulateFinite({pulses:1024,loss:.1,noise:0},seededRng(42));
+  const run = simulateFinite({n:207,k:207,pulses:1024,loss:.1,noise:0},seededRng(42));
   assert.equal(run.status,'passed');
   const result = extractFiniteKey(run,reconcileFinite(run,seededRng(128)),seededRng(5));
   assert.equal(result.status,'budget-empty');
@@ -226,7 +245,7 @@ test('large packed multiplication follows exact sparse matrix rows', () => {
   assert.deepEqual(output,Array.from({length:m},(_,r) => seed[n-1-17+r] ^ seed[r]));
 });
 test('finite extraction and OTP delivery use independently derived endpoint strings', () => {
-  const run = simulateFinite({pulses:32768,loss:0,noise:0},seededRng(42));
+  const run = simulateFinite({n:7372,k:7372,pulses:32768,loss:0,noise:0},seededRng(42));
   const correction = reconcileFinite(run,seededRng(128));
   const result = extractFiniteKey(run,correction,seededRng(2048));
   assert.equal(result.status,'ready');
@@ -255,6 +274,7 @@ test('missing observations and invalid parameters cannot create a finite budget'
   for (const epsSec of [0,1,NaN,-1]) assert.throws(() => finiteKeyBudget({...common,epsSec}),RangeError);
   assert.throws(() => makePlan({pulses:100001}),RangeError);
   assert.throws(() => makePlan({pulses:0}),RangeError);
+  for (const config of [{n:0},{k:0},{n:-1},{k:NaN},{n:1.5}]) assert.throws(() => makePlan(config),RangeError);
   assert.throws(() => finiteKeyBudget({...common,leakBits:-1}),RangeError);
   assert.throws(() => preparePhoton({aliceBit:2,aliceBasis:0,bobBasis:0}),RangeError);
   assert.throws(() => transmitPhoton(preparePhoton({aliceBit:0,aliceBasis:0,bobBasis:0}),-.1,seededRng(1)),RangeError);
@@ -334,4 +354,34 @@ test('the complete public parity payload determines the adaptive query schedule 
     assert.equal(publicOnly.corrections,result.correctionCount);
     assert.equal(publicOnly.stopped,result.status === 'leakage-cap-exceeded');
   }
+});
+
+test('a browser acquisition cap cannot shrink or replace either explicit quota', () => {
+  const run = simulateFinite({n:900,k:900,pulses:1024,loss:0,noise:0},seededRng(42));
+  assert.equal(run.plan.keyTarget,900);
+  assert.equal(run.plan.testTarget,900);
+  assert.equal(run.plan.signalCap,1024);
+  assert.equal(run.counts.pulses,1024);
+  assert.equal(run.status,'insufficient-statistics');
+  assert.ok(run.alice.length < 900 || run.sampledIndices.length < 900);
+  const result = extractFiniteKey(run,reconcileFinite(run,seededRng(3)),seededRng(4));
+  assert.equal(result.status,'insufficient-statistics');
+  assert.equal(result.outputLength,0);
+  assert.deepEqual(result.keyBits,[]);
+});
+test('unequal fixed quotas set the Table I basis probabilities before transmission', () => {
+  const config = {n:3600,k:900,pulses:15000,loss:.1,noise:0};
+  const plan = makePlan(config);
+  close(plan.basisProbability,2/3);
+  const forecast = projectKey(config);
+  close(forecast.nominalDetectedSignals,8100,1e-8);
+  close(forecast.approximateSignalsForQuotas,9000,1e-8);
+  const run = simulateFinite(config,seededRng(42));
+  assert.equal(run.status,'passed');
+  assert.equal(run.alice.length,3600);
+  assert.ok(run.sampledIndices.length >= 900);
+  assert.equal(run.plan.keyTarget,3600);
+  assert.equal(run.plan.testTarget,900);
+  assert.ok(run.remainingIndices.every(id => run.events[id].aliceBasis === 'Z'));
+  assert.ok(run.sampledIndices.every(id => run.events[id].aliceBasis === 'X'));
 });

@@ -14,11 +14,11 @@ export interface PhotonEvent {
   observedProbabilities: { outcome0: number; outcome1: number };
 }
 export interface Interval { lower: number; upper: number; estimate: number | null; n: number; errors: number; confidence: number; }
-export interface FiniteConfig { pulses?: number; loss?: number; noise?: number; qTol?: number; epsSec?: number; epsCor?: number; }
+export interface FiniteConfig { n?: number; k?: number; pulses?: number; loss?: number; noise?: number; qTol?: number; epsSec?: number; epsCor?: number; }
 export interface FinitePlan {
   signalCap: number; loss: number; noise: number; qTol: number; epsSec: number; epsCor: number;
   keyTarget: number; testTarget: number; keyBasis: 'Z'; testBasis: 'X'; basisProbability: number;
-  allocationReserve: number; leakCap: number; confirmationBits: number;
+  leakCap: number; confirmationBits: number;
 }
 export type ParameterStatus = 'passed' | 'insufficient-statistics' | 'excessive-errors';
 export type BudgetStatus = 'positive-budget' | 'budget-empty' | 'insufficient-statistics' | 'excessive-errors';
@@ -65,5 +65,5 @@ export interface FiniteExtraction {
 }
 export interface OtpState { keyBits: number[]; cursor: number; }
 export interface OtpDelivery { cipherBytes: Uint8Array; keyBitsUsed: number[]; startOffset: number; bitLength: number; remainingBits: number; }
-export interface Projection { signalCap: number; plan: FinitePlan; budget: FiniteBudget; expectedDetected: number; approximateSignalsForQuotas: number | null; kind: 'forecast'; }
-export interface Recommendation { signalCap: number | null; messageBits: number; outputLength: number; forecast: Projection | null; reason: string; }
+export interface Projection { n: number; k: number; signalCap: number; plan: FinitePlan; budget: FiniteBudget; expectedDetected: number; nominalDetectedSignals: number; approximateSignalsForQuotas: number | null; kind: 'forecast'; }
+export interface Recommendation { n: number | null; k: number | null; signalCap: number | null; messageBits: number; outputLength: number; forecast: Projection | null; reason: string; }

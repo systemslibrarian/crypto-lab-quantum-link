@@ -24,57 +24,89 @@ For this specific simulation, an independent test interprets the query schedule 
 
 These choices belong to this application; they are not additional claims made by the finite-key paper.
 
-- A selected **signal cap** limits acquisition. Before drawing any events, the model sets equal Z-key and X-test targets to floor(0.9 × cap × (1 − configured loss) / 4). The 90% allocation is a planning reserve. It does not guarantee quota completion.
-- Acquisition stops when both targets are reached. If the cap is reached first, the run refuses key release. All test-basis matches are disclosed; a random subset of the key-basis matches supplies exactly the committed key quota. Surplus key-basis matches are discarded.
-- The fixed public-disclosure cap is min(n, ceiling(2 × n × h(Qtol) + 16)). This is a deliberately conservative planning convention, not an optimized Cascade leakage formula.
-- Reconciliation uses the **observed X-test QBER** to select its first block: ceiling(0.73/Q), clipped to the string length. Zero observed errors uses one full-length initial block.
-- Both parties' public parity bits are counted. Repeated or dependent parities are counted again. This measures transmitted bits conservatively; it does not assert that each bit conveys independent information.
-- Successful public parity payloads are actually padded with zeros to the committed cap. The finite bound charges that cap. An overrun aborts before another parity is announced. The page separately shows actual parity bits, padding and charged disclosure.
-- The Wilson interval describes the independent-error exercise. It is not substituted for the finite-block statistical penalty.
-- The default correctness and secrecy parameters are each 1e-6. Their sum is 2e-6. The confirmation tag is 20 bits; the total logarithmic cost is approximately 60.794705708 bits, with no second tag subtraction.
-- Trace display is limited to 400 rows and 128 indices per row. Counts and public parity payloads remain complete. Packed GF(2) Toeplitz multiplication implements the same matrix as the scalar reference.
+- The learner explicitly selects positive integer **n** and **k** before the run. Defaults are 900 key bits and a minimum of 900 test bits. Neither target is derived from the signal cap, configured loss or observed data.
+- The browser's acquisition cap is a separate limit, defaulting to 100,000 transmissions. Acquisition stops when both quotas are reached, or aborts when the cap is exhausted. Raising only this cap does not change a completed fixed block's key bound.
+- Alice and Bob independently choose key basis Z with probability 1 / (1 + sqrt(k/n)), and test basis X otherwise. Equal targets give equal basis probabilities. All X matches are tested; exactly n Z matches are selected randomly, and surplus Z matches are discarded.
+- The fixed reconciliation parity cap is min(n, ceiling(2 × n × h(Qtol) + 16)). The additional 16 bits are **parity-communication allowance**. They are not a security margin or a confirmation-tag charge.
+- Reconciliation uses the observed X-test QBER to select its first block: ceiling(0.73/Q), clipped to the string length. Zero observed errors uses one full-length initial block.
+- Both parties' announced parity bits are counted, including repeated or dependent parities. This is conservative wire-bit accounting, not a claim that every announcement contributes independent information.
+- Successful parity payloads are actually padded with zeros to the precommitted cap. An overrun aborts before another pair is announced. The bound charges the fixed cap; actual parity usage and padding are reported separately.
+- Observations at or below the fixed tolerance do not replace Qtol in the formula. Above-tolerance observations refuse output.
+- The default secrecy and correctness parameters are each 1e-6, with combined parameter 2e-6. The security term uses epsilon_sec **squared**, and equals approximately 60.794705708 bits. The confirmation tag is 20 bits and is not subtracted again. There is no inherited 32-bit tag or separate 32-bit margin.
+- The Wilson interval describes the independent-noise exercise. It is not used in place of the theorem's deviation term.
+- Trace display is bounded; complete parity accounting is retained. Packed GF(2) Toeplitz multiplication matches the scalar reference.
 
-## Independently evaluated numerical fixtures
+## Independently evaluated formula fixtures
 
-The first two rows directly evaluate the stated bound with q = 1, Qtol = 0.02 and epsilon_sec = epsilon_cor = 1e-6.
+Each row uses q = 1 and epsilon_sec = epsilon_cor = 1e-6. The supplied disclosure values are inputs to the mathematical calculator, not claims about the application's conservative Cascade cap.
 
-| n | k | Charged disclosure | Statistical penalty mu | Unrounded bound | Output bits |
+| n | k | Qtol | Charged leakEC | Unrounded bound | Output bits |
 |---:|---:|---:|---:|---:|---:|
-| 1,000 | 1,000 | 200 | 0.17445347072502312 | 28.50993128480991 | 28 |
-| 10,000 | 10,000 | 2,000 | 0.0551422253805123 | 4,090.937009155794 | 4,090 |
+| 460 | 460 | 2% | 45 | -37.64121174735287 | 0 |
+| 900 | 900 | 2% | 90 | 92.51087864389038 | 92 |
+| 4,500 | 4,500 | 2% | 440 | 1,857.428855284122 | 1,857 |
+| 4,500 | 4,500 | 7% | 1,550 | 120.20278314853454 | 120 |
+| 22,500 | 22,500 | 7% | 7,750 | 3,662.7082890828187 | 3,662 |
 
-The following are **planning forecasts**, conditional on acquisition, estimation, reconciliation and confirmation succeeding. Noise is 1%, tolerance is 2%, loss is 10%, and both epsilon parameters are 1e-6.
+Earlier independent vectors remain in the regression suite: n = k = 1,000 with leakEC = 200 gives 28.50993128480991 before rounding; n = k = 10,000 with leakEC = 2,000 gives 4,090.937009155794. Both use 2% tolerance and the same epsilon values.
 
-| Signal cap | Fixed n = k | Disclosure cap | Forecast output |
+## Planning explicit blocks
+
+The nominal mean-count transmission cost is
+
+`(sqrt(n) + sqrt(k))² / (1 − loss)`.
+
+This balances the two expected basis counts. It is not the expectation of the random stopping time and does not guarantee either quota before the separate browser cap. Actual sent counts are observations and must remain distinguishable from this planning curve.
+
+For balanced targets, 10% configured loss, 2% tolerance and both epsilon values at 1e-6:
+
+| Selected n = k | Fixed parity cap | Conditional output | Nominal transmissions |
 |---:|---:|---:|---:|
-| 1,024 | 207 | 75 | 0 |
-| 2,048 | 414 | 134 | 0 |
-| 3,800 | 769 | 234 | 0 |
-| 8,192 | 1,658 | 486 | 77 |
-| 16,384 | 3,317 | 955 | 586 |
-| 32,768 | 6,635 | 1,893 | 1,836 |
+| 900 | 271 | 0 | 4,000 |
+| 1,500 | 441 | 38 | 6,666.67 |
+| 3,000 | 865 | 480 | 13,333.33 |
+| 4,500 | 1,289 | 1,008 | 20,000 |
+| 9,000 | 2,562 | 2,817 | 40,000 |
+| 22,500 | 6,381 | 8,983 | 100,000 |
 
-An ideal-channel browser fixture with a 32,768 cap has n = k = 7,372, a disclosure cap of 2,102 and a 2,135-bit output. Delivering the 11 UTF-8 bytes of “GOD IS LOVE” consumes 88 bits and leaves 2,047 bits.
+Output still requires completed acquisition, an acceptable test rate, reconciliation within the fixed cap and matching independent confirmation tags.
+
+The default 88-bit message's next supported recommendation is **n = k = 3,000**, with an acquisition cap of **16,384** and a conditional 480-bit output. Recommendations preserve the learner's k/n ratio, round the proposed test quota to an integer, and require a supported cap at least 20% above the nominal cost. That reserve is a convenience for acquisition, not a security term or a success guarantee.
 
 ### The reviewer's “about 3,800 signals”
 
-That estimate is reasonable under a different forecast convention. With 10% loss, 50/50 bases, mean counts n = k = floor(0.9 × signals / 4), tolerance 1%, and idealized leakage ceiling(1.2 × n × h(0.01)), the first integer forecast yielding 88 bits is 3,707 signals when each epsilon is 1e-6. At 3,800 signals, that forecast gives 96 bits.
+That estimate is reasonable as a different mean-count forecast. At 10% loss and equal bases, n = k = 834 has nominal cost 3,706.67 transmissions. Using tolerance 1% and idealized leakage ceiling(1.2 × n × h(0.01)) gives 88 output bits when each epsilon is 1e-6. Splitting a combined epsilon of 1e-6 equally instead requires n = k = 862, nominally 3,831.11 transmissions.
 
-If 1e-6 instead means the combined security parameter, divided equally between secrecy and correctness, the first such forecast is 3,832 signals. Neither figure guarantees sufficient observations or successful reconciliation in a particular run. Setting the abort tolerance equal to the configured mean noise also allows many runs to abort. This lab uses an acquisition reserve, a 2% preselected tolerance and a conservative two-sided disclosure cap, so its first supported larger recommendation for the default message is 16,384.
+These examples do not justify choosing n/k after observing a fixed-size run. The targets must be committed first. They also use a different leakage convention from the application's two-sided parity cap.
 
-## Reproducible default acquisition
+### Ordinary-noise abort illustration
 
-With the preserved seed convention FNV-1a("quantum-link-1:batch"), the default 1,024-cap run obtains 200 Z-key candidates against a target of 207, and 245 X tests. It therefore reports insufficient acquisition statistics. The planned finite output was already zero. This outcome is kept rather than tuning the seed until the first screen succeeds.
+For exactly 900 independent test bits, each having error probability 1%, a direct binomial recurrence gives:
+
+| Fixed threshold | Probability of exceeding it |
+|---|---:|
+| More than 9 errors (1% tolerance) | 0.41259064662088607 = 41.2591% |
+| More than 18 errors (2% tolerance) | 0.002298010904440928 = 0.229801% |
+
+These verify the reviewer's “about 41%” and “about 0.2%” examples. They concern robustness under the specified ordinary-noise model, not the secrecy epsilon. A particular acquisition can disclose more than 900 X tests, so these fixed-sample probabilities are not exact predictions for every run.
+
+## Reproducible default and message fixtures
+
+Using FNV-1a("quantum-link-1:batch"), explicit n = k = 900, 10% loss, 1% noise and the 100,000 cap, acquisition completes after **4,272** transmissions with **1,018** X tests and five sample errors. The observed rate is approximately 0.4912%, below the fixed 2% tolerance. Reconciliation discloses 104 parity bits against its fixed 271-bit cap; the finite output is still zero.
+
+With the same public seed and the recommended n = k = 3,000 block, acquisition completes after 13,356 transmissions, reconciliation discloses 504 parity bits against its 865-bit cap, and extraction yields 480 teaching bits. This is a deterministic example, not a guarantee for other seeds.
+
+The ideal-channel browser fixture n = k = 7,372, cap 32,768 yields 2,135 bits. Delivering “GOD IS LOVE” consumes its 11 UTF-8 bytes × 8 = 88 bits, leaving 2,047.
 
 ## Code and verification map
 
 | File | Responsibility |
 |---|---|
 | `src/channel.ts` | Ideal preparation; ordinary transmission and loss; Bob measurement and separate readout error |
-| `src/engine.ts` | Precommitment, acquisition, estimation, bounded reconciliation, finite bound, confirmation, packed extraction and forecasts |
-| `src/types.ts` | Public typed interfaces for the ordinary protocol model |
+| `src/engine.ts` | Explicit precommitment, acquisition, estimation, bounded reconciliation, finite bound, confirmation, packed extraction and block planning |
+| `src/types.ts` | Typed ordinary-protocol interfaces |
 | `engine.mjs`, `engine.test.mjs` | Unchanged original engine and its 20 compatibility tests |
-| `src/engine.test.ts` | 22 finite-model, channel, refusal, independent numerical and scalar-equivalence tests |
-| `tools/check-model-mutations.mjs` | Two source mutations: remove mu; remove public-disclosure subtraction |
+| `src/engine.test.ts` | 24 model, channel, refusal, numerical, transcript-replay and scalar-equivalence tests |
+| `tools/check-model-mutations.mjs` | Source mutations removing the statistical penalty or public-disclosure subtraction |
 
-A model mutation counts as detected only if the named independent numerical fixture executes and fails. A syntax error, build failure or missing test report does not count. The mutation runner restores the original source in a finally block.
+A model mutation counts as detected only when the independent numerical fixture executes and fails. Syntax failures and missing reports do not count. The build-integrated mutation runner also checks changed emitted JavaScript and restores the original source and bundle.

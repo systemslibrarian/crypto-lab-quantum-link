@@ -1,0 +1,57 @@
+# Quantum Link demo brief
+
+## Identity
+
+- Repository: crypto-lab-quantum-link
+- Name: Quantum Link
+- Subtitle: BB84 · Measurements · Finite keys
+- Accent: #65e6c6
+- Audience: a college newcomer, with the mathematical model and transcript available on demand
+- Core lesson: matching measurements are only the start; finite samples and public discussion can leave zero key bits.
+
+## Scope
+
+Implement classical BB84 preparation and measurement statistics, ordinary independent loss, Bob-side readout noise, explicit precommitted key/test targets, a fixed tolerance, the cited finite-key calculation, four-pass Cascade, confirmation, Toeplitz compression, and one-time-pad byte accounting.
+
+The model sends no real photons and implements no channel authentication or production key source. Public replay seeds make all results reproducible. The source is ideal single photons and trusted complementary bases; no weak coherent-source claim is made. The assigned revision has no attack exhibit or Challenge panel.
+
+## Correctness invariants
+
+1. Key and test populations use distinct bases; public test values never become retained key material.
+2. The learner chooses n, k, and tolerance before acquisition. The browser signal cap is independent of those choices.
+3. Missing quotas, excess test errors, excess public reconciliation data, failed confirmation, or an empty bound release no key.
+4. The secrecy parameter is squared in the combined security term; confirmation is not charged twice.
+5. Every actual parity message is counted. The precommitted maximum is charged in the bound.
+6. Bob derives and uses his own output segment to decrypt the actual ciphertext.
+7. A successful delivery consumes one fresh pad bit per message bit. A refused delivery consumes none.
+8. Changing settings retires earlier keys and results; unchanged events preserve them.
+9. The bench and event inspector describe one active example. Manual examples never change batch evidence.
+10. Every data point is labeled as an observation or a forecast.
+
+## Architecture
+
+The typed normal channel boundary is in src/channel.ts. Finite protocol planning, acquisition, reconciliation, and output are separately testable in src/engine.ts. Shared interfaces are in src/types.ts. The original engine and its 20 regression tests remain as a stable reference.
+
+The controller in src/main.ts owns UI state, asynchronous cancellation, stages, charts and reports. It imports production model functions instead of reimplementing their calculations. Reading and related data are generated through the standard repository script.
+
+## Interface and teaching
+
+One visible stage leads from a manual photon through a batch, evidence, reconciliation, key budget, and message. Show all stages opens the full notebook. Visible initial actions avoid an empty bench with hidden controls. Settings precede batch results. Prediction feedback addresses the specific mistaken explanation and awards understanding milestones.
+
+The information funnel displays actual matching events, discarded surplus, disclosed tests, and the permitted key budget. Descriptive Wilson intervals remain distinct from the finite-key deviation.
+
+## Visual semantics
+
+Use text and numbers as the primary state indicators. A stopped protocol is a valid outcome with a reason and a next action, not a technical error banner. Forecasts and observations have explicit labels. No decorative idle animation is used.
+
+Every control and scroll region has a name, keyboard access and a visible boundary. Dark is pinned before paint. The layout stacks on phones and keeps Alice and Bob in view.
+
+## Boundaries and malformed inputs
+
+Zero n or k, missing observations, invalid epsilon values, a phase-error allowance at or above one half, a negative bound, cap exhaustion, tag disagreement, and oversized messages are covered by refusal tests. No refusal falls back to raw bits or a previous pad.
+
+The source mutation gates exercise the numerical sampling/leakage terms, text contrast, the visible public-seed limitation, and unchanged-input retirement guard. Build failures do not count as a successful mutation check.
+
+## Extension boundaries
+
+The ordinary transmission function has the exact channel extension marker and a typed prepared-state/arrival interface. Measurement and classical readout noise remain on Bob’s side. Exported reports contain settings and summaries, never private bit arrays or message text. No unimplemented interface or placeholder is shipped.

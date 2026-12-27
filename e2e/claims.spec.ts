@@ -2,6 +2,7 @@ import {
   test, expect, visit, openStage, openDisclosures, configureBatch,
   completeBatch, preparePad, numeric, report,
 } from './fixtures';
+import { watchPageErrors } from './gate';
 
 /**
  * These tests own displayed scientific and workflow claims. They do not import
@@ -12,7 +13,7 @@ import {
 test('the first screen exposes starting actions, manual choices and reviewed reading', async ({ page }) => {
   await visit(page);
   await expect(page.locator('#prepare-photon')).toHaveText('Send one photon');
-  await expect(page.locator('#run-experiment')).toHaveText('Run 1,024 signals');
+  await expect(page.locator('#run-experiment')).toHaveText('Run planned block');
   for (const id of ['#manual-alice-bit', '#manual-alice-basis', '#manual-bob-basis']) {
     await expect(page.locator(id)).toBeVisible();
   }
@@ -85,7 +86,7 @@ test('batch completion advertises reconciliation readiness and names where confi
 
 test('the displayed finite budget matches an independent fixed-plan numerical fixture', async ({ page }) => {
   await visit(page);
-  await configureBatch(page, { cap: 32768, seed: 'qa-positive-finite-key' });
+  await configureBatch(page, { cap: 32768, n: 7372, k: 7372, seed: 'qa-positive-finite-key' });
   await completeBatch(page);
   await openStage(page, 'key');
   const n = await numeric(page, '#budget-n');
@@ -118,18 +119,48 @@ test('the displayed finite budget matches an independent fixed-plan numerical fi
   expect(await numeric(page, '#key-balance')).toBe(0);
 });
 
-test('a successful extraction still visibly disclaims secrecy of public-seed output', async ({ page }) => {
+test('a successful extraction still visibly disclaims secrecy of public-seed output', async ({ page, browser }) => {
   await preparePad(page);
   expect(await numeric(page, '#key-balance')).toBe(2135);
+  await openStage(page, 'key');
+  await openDisclosures(page, '#panel-key');
+  expect(await numeric(page, '#teaching-key-bits')).toBe(2135);
+  const firstPreview = await page.locator('#teaching-key-preview').innerText();
+  await openStage(page, 'message');
+  await page.locator('#send-message').click();
+  await expect(page.locator('#recovered-output')).toHaveText('GOD IS LOVE');
+  const firstCiphertext = await page.locator('#ciphertext-output').innerText();
+
+  // A separate browser context has no shared application state. The same
+  // public seed and plan reproduce a successful teaching output and message.
+  const independent = await browser.newContext({
+    baseURL: new URL('.', page.url()).href,
+    colorScheme: 'dark',
+  });
+  const replay = await independent.newPage();
+  const replayErrors = watchPageErrors(replay);
+  try {
+    await preparePad(replay);
+    expect(await numeric(replay, '#key-balance')).toBe(2135);
+    await openStage(replay, 'key');
+    await openDisclosures(replay, '#panel-key');
+    await expect(replay.locator('#teaching-key-preview')).toHaveText(firstPreview);
+    await openStage(replay, 'message');
+    await replay.locator('#send-message').click();
+    await expect(replay.locator('#recovered-output')).toHaveText('GOD IS LOVE');
+    await expect(replay.locator('#ciphertext-output')).toHaveText(firstCiphertext);
+    expect(await numeric(replay, '#key-balance')).toBe(2047);
+  } finally {
+    await independent.close();
+  }
+  expect(replayErrors, 'independent replay has no page or console errors').toEqual([]);
+
+  // Judge the limitation after the successful reproducibility evidence.
   await openStage(page, 'key');
   await expect(page.locator('#public-seed-limitation')).toBeVisible();
   await expect(page.locator('#public-seed-limitation')).toContainText(/public replay seed/i);
   await expect(page.locator('#public-seed-limitation')).toContainText(/do not establish real secrecy/i);
-  await openDisclosures(page, '#panel-key');
-  expect(await numeric(page, '#teaching-key-bits')).toBe(2135);
   await openStage(page, 'message');
-  await page.locator('#send-message').click();
-  await expect(page.locator('#recovered-output')).toHaveText('GOD IS LOVE');
   await expect(page.locator('#panel-message')).toContainText(/provides no real confidentiality/i);
 });
 
@@ -211,7 +242,7 @@ test('all-stages view is opt-in and hidden panels return to being genuinely hidd
 
 test('sample count, mismatches, QBER and Wilson interval agree across UI and exported data', async ({ page }) => {
   await visit(page);
-  await configureBatch(page, { cap: 4096, seed: 'qa-observed-statistics', noise: 1 });
+  await configureBatch(page, { cap: 4096, n: 921, k: 921, seed: 'qa-observed-statistics', noise: 1 });
   await completeBatch(page);
   await openStage(page, 'evidence');
   const observed = await page.locator('#qber-observed').innerText();
@@ -248,7 +279,7 @@ test('sample count, mismatches, QBER and Wilson interval agree across UI and exp
 
 test('a normal noisy run that exceeds Q names that cause rather than claiming missing statistics', async ({ page }) => {
   await visit(page);
-  await configureBatch(page, { cap: 4096, seed: 'qa-noisy-abort', noise: 8 });
+  await configureBatch(page, { cap: 4096, n: 921, k: 921, seed: 'qa-noisy-abort', noise: 8 });
   await completeBatch(page);
   await openStage(page, 'evidence');
   await expect(page.locator('#qber-observed')).toContainText('%');

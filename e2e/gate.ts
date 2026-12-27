@@ -523,8 +523,12 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await scanAt('correct scaling explanation');
   await page.locator('#recommend-signals').click();
   await expect(page.locator('#panel-experiment')).toBeVisible();
+  await page.locator('#key-target').fill('');
+  await expect(page.locator('#key-target')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#run-batch')).toBeDisabled();
+  await scanAt('invalid explicit key target, explanation and disabled acquisition');
 
-  await configureBatch(page, { cap: 32768, seed: 'qa-positive-finite-key' });
+  await configureBatch(page, { cap: 32768, n: 7372, k: 7372, seed: 'qa-positive-finite-key' });
   await completeBatch(page);
   await openStage(page, 'reconcile');
   await expect(page.locator('#reconcile-button')).toBeEnabled();

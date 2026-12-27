@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Explore BB84 measurements, separate test and key bases, Cascade reconciliation, a finite-key bound, and one-time-pad message delivery in a reproducible teaching lab.">
+  <meta name="description" content="Explore BB84 measurements, explicit key and test targets, Cascade reconciliation, a finite-key bound, and one-time-pad message delivery in a reproducible teaching lab.">
   <meta name="build-commit" content="%VITE_COMMIT_SHA%">
   <title>Quantum Link — crypto-lab</title>
   <script>document.documentElement.setAttribute('data-theme','dark');try{localStorage.setItem('theme','dark')}catch{}</script>
@@ -85,7 +85,7 @@
     <div class="section-heading"><div><p class="eyebrow">Start with a measurement</p><h2>What will Bob observe?</h2></div></div>
     <div class="action-row entry-actions">
       <button id="prepare-photon" class="primary" type="button">Send one photon</button>
-      <button id="run-experiment" type="button">Run 1,024 signals</button>
+      <button id="run-experiment" type="button">Run planned block</button>
     </div>
     <div class="manual-settings">
       <label for="manual-alice-bit">Alice’s bit<select id="manual-alice-bit"><option value="0">0</option><option value="1">1</option></select></label>
@@ -137,11 +137,13 @@
 
   <section id="panel-experiment" class="stage-panel" role="tabpanel" aria-labelledby="tab-experiment" hidden>
     <p class="eyebrow">Choose the experiment before collecting data</p><h2>A fixed plan. A new observation.</h2>
-    <p>Use Z matches for the key and X matches for the test. The plan fixes both quotas, the error tolerance, and a disclosure allowance before transmission.</p>
+    <p>Choose n key bits and k test bits before sending anything. Z matches supply the key and X matches supply the test. Transmission stops when both quotas are reached, or the separate browser cap stops acquisition.</p>
     <div class="settings-grid">
       <label for="experiment-seed">Experiment seed<input id="experiment-seed" type="text" value="quantum-link-1" maxlength="128" spellcheck="false" autocomplete="off"></label>
-      <label for="pulse-count">Maximum signals<select id="pulse-count">
-        <option value="1024" selected>1,024</option><option value="2048">2,048</option><option value="4096">4,096</option><option value="8192">8,192</option><option value="16384">16,384</option><option value="32768">32,768</option><option value="65536">65,536</option><option value="100000">100,000</option>
+      <label for="key-target">Key bits n · Z basis<input id="key-target" aria-describedby="plan-status" type="number" min="0" max="25000" step="1" value="900"><span class="field-note">Chosen before the run. Zero means no output.</span></label>
+      <label for="test-target">Minimum test bits k · X basis<input id="test-target" aria-describedby="plan-status" type="number" min="0" max="25000" step="1" value="900"><span class="field-note">A separate public sample, never recycled as key bits.</span></label>
+      <label for="pulse-count">Browser signal cap<select id="pulse-count">
+        <option value="1024">1,024</option><option value="2048">2,048</option><option value="4096">4,096</option><option value="8192">8,192</option><option value="16384">16,384</option><option value="32768">32,768</option><option value="65536">65,536</option><option value="100000" selected>100,000</option>
       </select></label>
       <label for="loss-rate">Channel loss <output id="loss-value" for="loss-rate">10%</output><input id="loss-rate" type="range" min="0" max="85" step="1" value="10"><span class="field-note">A lost photon never reaches Bob.</span></label>
       <label for="noise-rate">Bob’s readout noise <output id="noise-value" for="noise-rate">1%</output><input id="noise-rate" type="range" min="0" max="8" step="0.5" value="1"><span class="field-note">An independent classical bit flip after measurement.</span></label>
@@ -153,7 +155,7 @@
       <button type="button" data-preset="lossy">Lossy link</button>
       <button type="button" data-preset="noisy">Noisy link</button>
     </div>
-    <p id="plan-status" class="notice">The precommitted plan will appear here.</p>
+    <p id="plan-status" class="notice" role="status">The precommitted plan will appear here.</p>
     <div class="action-row">
       <button id="run-batch" class="primary" type="button">Start new batch</button>
       <button id="play-toggle" type="button" aria-pressed="false" disabled>Play batch</button>
@@ -171,7 +173,7 @@
     </dl>
     <p class="scope-note">Public replay seeds reproduce every simulated bit. This is a classical teaching model, not production cryptography or a source of secret keys.</p>
     <details><summary>How the precommitted quotas work</summary>
-      <p>Each party chooses Z or X with equal probability. Before the run, the lab chooses equal minimum quotas n and k from the signal cap and the configured loss: floor(0.9 × cap × (1 − loss) / 4). The 10% reserve is a planning choice, not a term in the security theorem.</p>
+      <p>You choose n and k directly. Each party chooses the Z key basis with probability 1 / (1 + √(k / n)), as specified by the paper after relabeling its bases. Equal targets give a 50/50 choice. The browser cap is a separate acquisition limit; changing it never changes n or k.</p>
       <p>Transmission stops when both quotas are reached, or the signal cap is exhausted. A fixed number of randomly selected Z matches becomes the candidate key. X matches are disclosed for testing; surplus Z matches are discarded. Failure to reach either quota produces insufficient statistics.</p>
     </details>
     <div class="stage-next"><button type="button" data-go="evidence">Inspect the data</button></div>
@@ -257,13 +259,13 @@
     <details id="key-preview-details"><summary>Inspect the reproducible teaching output</summary><p id="teaching-key-preview" class="bit-preview">No teaching key distilled yet.</p><p><span id="teaching-key-bits">0</span> bits extracted. The preview shows at most 64 bits.</p></details>
     <div class="prediction-box">
       <h3>Predict before comparing</h3>
-      <label for="prediction-scaling">If you double the signal cap, does the usable key necessarily double?<select id="prediction-scaling"><option value="">Commit a prediction</option><option value="exactly-double">Yes. Twice the signals always give twice the key.</option><option value="depends">No. Sampling and fixed costs can change the fraction that remains.</option><option value="always-zero">No. Finite experiments can never produce any output.</option></select></label>
+      <label for="prediction-scaling">If you double the signal cap but keep n and k fixed, does the usable key necessarily double?<select id="prediction-scaling"><option value="">Commit a prediction</option><option value="exactly-double">Yes. Twice the signals always give twice the key.</option><option value="depends">No. The cap limits acquisition; n, k, and the finite-key costs determine the length.</option><option value="always-zero">No. Finite experiments can never produce any output.</option></select></label>
       <button id="check-scaling" type="button">Check signal-count prediction</button>
       <p id="scaling-feedback" role="status" aria-live="polite">Commit a prediction, then inspect the planning curve.</p>
       <div id="planning-results" hidden>
-        <p id="planning-caption">Model forecast using the precommitted quotas and disclosure cap. It does not predict whether an individual noisy run will pass.</p>
-        <svg id="key-chart" class="chart" viewBox="0 0 720 260" role="img" aria-labelledby="key-chart-title key-chart-desc"><title id="key-chart-title">Planned key length versus signal cap</title><desc id="key-chart-desc">Forecast lengths with the current run marked. The adjacent table provides the exact values.</desc></svg>
-        <div class="table-wrap" role="region" aria-label="Key-length forecast table" tabindex="0"><table><caption>Forecast under the selected plan</caption><thead><tr><th scope="col">Signal cap</th><th scope="col">n = k</th><th scope="col">Forecast bits</th></tr></thead><tbody id="key-curve-body"></tbody></table></div>
+        <p id="planning-caption">Compare larger precommitted blocks, not larger caps alone. The horizontal axis is a mean-count planning estimate; actual stopping times fluctuate.</p>
+        <svg id="key-chart" class="chart" viewBox="0 0 720 260" role="img" aria-labelledby="key-chart-title key-chart-desc"><title id="key-chart-title">Planned key length versus nominal signal demand</title><desc id="key-chart-desc">Each point uses a precommitted n and k. The actual run is marked separately. The table provides the same values.</desc></svg>
+        <div class="table-wrap" role="region" aria-label="Key-length forecast table" tabindex="0"><table><caption>Forecasts for larger precommitted blocks</caption><thead><tr><th scope="col">Key target n</th><th scope="col">Test target k</th><th scope="col">Nominal signals</th><th scope="col">Forecast bits</th></tr></thead><tbody id="key-curve-body"></tbody></table></div>
       </div>
     </div>
     <div class="stage-next"><button type="button" data-go="message">Continue to the message</button></div>

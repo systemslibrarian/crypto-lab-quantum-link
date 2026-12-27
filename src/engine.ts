@@ -66,23 +66,25 @@ export function phaseEntropy(p: number): number {
 }
 /** Quotas, tolerance and disclosure cap are fixed BEFORE any measurements. */
 export function makePlan(config: FiniteConfig = {}): FinitePlan {
-  const signalCap = checkedInteger(config.pulses ?? 1024, 'signal cap');
+  const signalCap = checkedInteger(config.pulses ?? 100000, 'signal cap');
   if (signalCap < 1) throw new RangeError('signal cap must be positive');
+  const keyTarget = checkedInteger(config.n ?? 900, 'key target n');
+  const testTarget = checkedInteger(config.k ?? 900, 'test target k');
+  if (keyTarget < 1 || testTarget < 1) throw new RangeError('Choose positive key and test targets before running');
   const loss = checkedProbability(config.loss ?? 0.1, 'loss');
   const noise = checkedProbability(config.noise ?? 0.01, 'noise');
   const qTol = checkedProbability(config.qTol ?? 0.02, 'tolerance');
   const epsSec = checkedEpsilon(config.epsSec ?? 1e-6, 'epsSec');
   const epsCor = checkedEpsilon(config.epsCor ?? 1e-6, 'epsCor');
-  // A planning convention, not part of the theorem: keep 10% below each
-  // expected matched-basis count. It reduces quota failures, but does not guarantee that quotas will be reached.
-  const allocationReserve = 0.9;
-  const keyTarget = Math.floor(allocationReserve * signalCap * (1-loss) / 4);
-  const testTarget = keyTarget;
-  // Fixed maximum public parity payload. Successful transcripts are padded to
-  // this length; an overrun aborts before a further parity is announced.
+  // Table I, with basis names relabeled: optimize nominal acquisition for the
+  // learner's FIXED quotas. The browser signal cap never determines n or k.
+  const basisProbability = 1 / (1 + Math.sqrt(testTarget/keyTarget));
+  // Fixed maximum PARITY payload. The additional 16 bits are reconciliation
+  // allowance, not a security margin or confirmation-tag cost. Successful
+  // transcripts are padded to this cap; an overrun aborts before another pair.
   const leakCap = Math.min(keyTarget, Math.ceil(2 * keyTarget * binaryEntropy(qTol) + 16));
   return Object.freeze({ signalCap, loss, noise, qTol, epsSec, epsCor, keyTarget, testTarget,
-    keyBasis:'Z', testBasis:'X', basisProbability:0.5, allocationReserve, leakCap,
+    keyBasis:'Z', testBasis:'X', basisProbability, leakCap,
     confirmationBits:Math.ceil(-Math.log2(epsCor)) });
 }
 /**
@@ -118,7 +120,8 @@ export function simulateFinite(config: FiniteConfig = {}, rng: Rng): FiniteRun {
   const events: PhotonEvent[] = [], zPositions: number[] = [], xPositions: number[] = [];
   for (let id = 0; id < plan.signalCap; id++) {
     if (plan.keyTarget > 0 && zPositions.length >= plan.keyTarget && xPositions.length >= plan.testTarget) break;
-    const event = measurePhoton({id, aliceBit:nextBit(rng), aliceBasis:nextBit(rng), bobBasis:nextBit(rng),
+    const event = measurePhoton({id, aliceBit:nextBit(rng), aliceBasis:randomUnit(rng) < plan.basisProbability ? 0 : 1,
+      bobBasis:randomUnit(rng) < plan.basisProbability ? 0 : 1,
       loss:plan.loss, noise:plan.noise}, rng);
     events.push(event);
     if (event.detected && event.matched) (event.aliceBasis === 'Z' ? zPositions : xPositions).push(id);
@@ -299,25 +302,43 @@ export function extractFiniteKey(run: FiniteRun, reconciliation: FiniteReconcili
   return {...empty,agreement,agreementSeedBits,agreementTag,bobAgreementTag,seedBits,keyBits,bobKeyBits,
     outputLength:budget.outputLength,status:'ready',message:'Simulated key within the stated finite-block model; the public replay seed supplies no real secrecy.'};
 }
-/** A forecast assuming acquisition, estimation and reconciliation all succeed. */
-export function projectKey(config: FiniteConfig = {}, optionalSignalCap?: number): Projection {
-  const plan = makePlan({...config,pulses:optionalSignalCap ?? config.pulses});
+/**
+ * Mean-count planning only. The nominal number of transmissions is
+ * (sqrt(n)+sqrt(k))^2/(1-loss); this is not the expected random stopping time
+ * and does not guarantee reaching both quotas before the separate signal cap.
+ */
+export function projectKey(config: FiniteConfig = {}, optionalN?: number, optionalK?: number): Projection {
+  const plan = makePlan({...config,n:optionalN ?? config.n,k:optionalK ?? config.k});
   const budget = finiteKeyBudget({n:plan.keyTarget,k:plan.testTarget,qTol:plan.qTol,leakBits:plan.leakCap,
     epsSec:plan.epsSec,epsCor:plan.epsCor});
-  return {signalCap:plan.signalCap,plan,budget,expectedDetected:plan.signalCap*(1-plan.loss),
-    approximateSignalsForQuotas:plan.loss < 1 ? 4*plan.keyTarget/(1-plan.loss) : null,kind:'forecast'};
+  const nominalDetectedSignals = (Math.sqrt(plan.keyTarget)+Math.sqrt(plan.testTarget)) ** 2;
+  return {n:plan.keyTarget,k:plan.testTarget,signalCap:plan.signalCap,plan,budget,
+    expectedDetected:nominalDetectedSignals,nominalDetectedSignals,
+    approximateSignalsForQuotas:plan.loss < 1 ? nominalDetectedSignals/(1-plan.loss) : null,kind:'forecast'};
 }
-export function recommendSignalCap(config: FiniteConfig, messageBits: number): Recommendation {
+/** Recommend new precommitted quotas, preserving the selected k/n ratio. */
+export function recommendBlock(config: FiniteConfig, messageBits: number): Recommendation {
   checkedInteger(messageBits,'message bits',Number.MAX_SAFE_INTEGER);
-  const current = config.pulses ?? 1024;
-  if ((config.noise ?? .01) > (config.qTol ?? .02)) return {signalCap:null,messageBits,outputLength:0,forecast:null,
-    reason:'The configured mean noise exceeds the committed tolerance. Review the channel settings; a larger batch does not fix that mismatch.'};
-  for (const signalCap of [1024,2048,4096,8192,16384,32768,65536,100000]) {
-    if (signalCap <= current) continue;
-    const forecast = projectKey(config,signalCap);
-    if (forecast.budget.outputLength >= messageBits) return {signalCap,messageBits,outputLength:forecast.budget.outputLength,
-      forecast,reason:'Forecast only: reaching quotas, passing the error tolerance and completing reconciliation are still required.'};
+  const currentN = config.n ?? 900, currentK = config.k ?? 900;
+  const empty = {n:null,k:null,signalCap:null,messageBits,outputLength:0,forecast:null};
+  if (!Number.isInteger(currentN) || !Number.isInteger(currentK) || currentN <= 0 || currentK <= 0)
+    return {...empty,reason:'Choose positive integer key and test targets before planning a larger block.'};
+  if ((config.noise ?? .01) > (config.qTol ?? .02)) return {...empty,
+    reason:'The configured mean noise exceeds the committed tolerance. Review the channel settings; a larger block does not fix that mismatch.'};
+  for (const n of [900,1500,3000,4500,9000,15000,22500]) {
+    if (n <= currentN) continue;
+    const k = Math.max(1,Math.round(n*currentK/currentN));
+    if (k > MAX_SIGNALS) continue;
+    const forecast = projectKey(config,n,k);
+    const nominal = forecast.approximateSignalsForQuotas;
+    if (nominal === null || nominal*1.2 > MAX_SIGNALS) continue;
+    const signalCap = [1024,2048,4096,8192,16384,32768,65536,100000].find(value => value >= Math.ceil(nominal*1.2));
+    if (signalCap === undefined) continue;
+    if (forecast.budget.outputLength >= messageBits) {
+      const chosen = projectKey({...config,pulses:signalCap},n,k);
+      return {n,k,signalCap,messageBits,outputLength:chosen.budget.outputLength,forecast:chosen,
+        reason:'New targets and a separate acquisition cap, chosen before the next run. This mean-count forecast is not a quota, estimation or reconciliation guarantee.'};
+    }
   }
-  return {signalCap:null,messageBits,outputLength:0,forecast:null,
-    reason:'No supported larger signal cap predicts enough bits under these settings. Reduce the message or review the model settings.'};
+  return {...empty,reason:'No supported larger block forecasts enough bits within the 100000-signal browser limit. Reduce the message or review the model settings.'};
 }

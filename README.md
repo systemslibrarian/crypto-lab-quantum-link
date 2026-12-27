@@ -11,10 +11,10 @@ The protocol specializes Tomamichel, Lim, Gisin, and Renner’s finite-key resul
 ## Exhibits
 
 1. **One photon.** Choose Alice’s bit and basis and Bob’s basis. Step through preparation, probabilities, measurement, and basis comparison. The bench and inspector always refer to the same active example.
-2. **Run a batch.** Choose a reproducible seed, up to 100,000 signals, ordinary channel loss, local readout noise, fixed tolerance, and model security parameters. Settings appear before results. Z matches supply key candidates; X matches supply public tests.
+2. **Run a batch.** Choose key target n, minimum test target k, a reproducible seed, a separate acquisition cap up to 100,000 signals, ordinary channel loss, local readout noise, fixed tolerance, and model security parameters. Settings appear before results. Z matches supply key candidates; X matches supply public tests.
 3. **Inspect the data.** Separate the public transcript from the private instructor ledger, inspect test QBER and descriptive uncertainty, repeat 20 batches, and compare saved runs.
 4. **Reconcile.** Run the four-pass Cascade teaching implementation with adaptive blocks and lookback. Inspect actual corrections, both parties’ disclosed parity bits, the fixed disclosure cap, and the Shannon reference.
-5. **Size the key.** Inspect the shrinking finite-key budget. Confirm agreement and extract only the permitted length. Predict what happens when the signal cap doubles, then compare a forecast curve and exact table. A zero or insufficient result offers a concrete larger-cap plan when one is available.
+5. **Size the key.** Inspect the shrinking finite-key budget. Confirm agreement and extract only the permitted length. Predict what happens when the signal cap doubles, then compare a forecast curve and exact table. A zero or insufficient result offers a concrete larger-block plan when one is available. Increasing the cap alone leaves a completed fixed block’s bound unchanged.
 6. **Send a message.** Encrypt actual UTF-8 bytes, decrypt at Bob with his separately calculated segment, and consume the pad exactly once. Export a JSON experiment report without private bit arrays, message text, or ciphertext.
 
 The default interface shows one stage at a time. **Show all stages** opens the full notebook. Understanding milestones require correct predictions or explanations; playing an animation does not award them.
@@ -29,9 +29,9 @@ Do **not** use its output for real secrets, device qualification, hardware secur
 
 [Open Quantum Link](https://systemslibrarian.github.io/crypto-lab-quantum-link/)
 
-The small default plan deliberately has no usable finite-key output. Its preserved seed may also miss a basis quota; that is reported explicitly. The planner recommends a larger supported signal cap without promising that an individual run will pass.
+The default plan selects **n = k = 900**, with a separate **100,000-signal cap**, 10% loss, 1% readout noise, 2% tolerance and both epsilon parameters equal to 10⁻⁶. The preserved seed reaches its quotas after **4,272 signals**, but the finite bound correctly permits **zero key**. The default 88-bit message recommendation selects **n = k = 3,000** and a **16,384-signal cap**, forecasting **480 bits**. The same seed completes that plan after **13,356 signals** and yields 480 teaching bits; other runs can still stop without output.
 
-For a repeatable successful path, set the maximum to **32,768**, channel loss and readout noise to **0%**, tolerance to **2%**, and both epsilon parameters to **10⁻⁶**. Start and complete a batch, reconcile, distill, and deliver the default message. That fixed plan permits **2,135** teaching bits; the 11-byte message consumes **88**, leaving **2,047**.
+For a repeatable successful path, choose **n = k = 7,372**, set the independent cap to **32,768**, channel loss and readout noise to **0%**, tolerance to **2%**, and both epsilon parameters to **10⁻⁶**. Start and complete a batch, reconcile, distill, and deliver the default message. That fixed plan permits **2,135** teaching bits; the 11-byte message consumes **88**, leaving **2,047**.
 
 ## What Can Go Wrong
 
@@ -109,8 +109,9 @@ npm run test:browser-mutations
 ~~~
 
 - The **20 original engine tests** remain unchanged and are executed with an exact-count guard.
-- **22 finite-key and channel tests** cover independent numerical fixtures, basis separation, refusal conditions, accounting, and packed/scalar Toeplitz equivalence.
-- Browser regressions cover the actual workflow, Unicode delivery, exhaustion, resets, no-op inputs, manual/batch separation, prediction milestones, report export, and narrow-screen layout.
+- **24 finite-key and channel tests** cover the five supplied numerical fixtures, explicit quotas, cap independence, basis separation, observed-rate gating, refusal conditions, transcript accounting, and packed/scalar Toeplitz equivalence.
+- **2 bibliography tests** pin the source records, DOI order, related-demo identities, and exhibit wiring.
+- **28 browser cases** cover the actual workflow, independent public-seed replay, Unicode delivery, exhaustion, cap stops, invalid targets, resets, no-op inputs, manual/batch separation, prediction milestones, report export, and narrow-screen layout.
 - The production-build accessibility gate drives real tabs and disclosures. It checks axe findings plus composed text contrast, control boundaries, names, reduced motion, and server identity.
 - Source mutations remove the finite-sample penalty or disclosure charge and must fail an independently pinned numerical fixture. Browser mutations exercise the actual contrast and limitation checks, with build-success and restored-source requirements.
 - Test runners reject empty or skipped suites.
@@ -135,7 +136,7 @@ Toeplitz multiplication packs exact GF(2) operations into 32-bit words. The scal
 | `src/main.ts` | Guided state, coherent inspectors, user actions, charts, reports, and teaching-key lifecycle |
 | `src/styles.css`, `src/chrome.css` | Lab presentation and fleet chrome |
 | `engine.mjs`, `engine.test.mjs` | Preserved original engine and its 20 regression tests |
-| `src/engine.test.ts` | New protocol and numerical fixtures |
+| `src/engine.test.ts`, `src/reading.test.ts` | Protocol/numerical fixtures and bibliography wiring |
 | `e2e/` | Functional, claims, and accessibility checks |
 | `src/reading.json`, `src/related.json` | Authoritative bibliography and related-demo data |
 

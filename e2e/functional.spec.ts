@@ -84,7 +84,7 @@ test('controls are named and a batch photon is operable by keyboard', async ({ p
     await expect(page.locator(id)).toHaveAccessibleName(/\S/);
   }
   await openStage(page, 'experiment');
-  for (const id of ['#pulse-count', '#loss-rate', '#noise-rate', '#qber-tolerance', '#security-epsilon']) {
+  for (const id of ['#pulse-count', '#key-target', '#test-target', '#loss-rate', '#noise-rate', '#qber-tolerance', '#security-epsilon']) {
     await expect(page.locator(id)).toHaveAccessibleName(/\S/);
   }
   await page.locator('#run-batch').click();
@@ -134,9 +134,9 @@ test('the production entry loads JavaScript and styles under the Pages base path
   }
 });
 
-test('the finite-key default never substitutes raw bits for an unavailable output key', async ({ page }) => {
+test('a short finite-key block never substitutes raw bits for an unavailable output key', async ({ page }) => {
   await visit(page);
-  await configureBatch(page, { cap: 1024, seed: 'qa-no-finite-key' });
+  await configureBatch(page, { cap: 4096, n: 460, k: 460, seed: 'qa-no-finite-key' });
   await completeBatch(page);
   await openStage(page, 'reconcile');
   await expect(page.locator('#reconcile-button')).toBeEnabled();
@@ -245,4 +245,74 @@ test('twenty repetitions and A/B runs are exported locally without message or ra
   expect(data.limitations.length).toBeGreaterThan(0);
   expect(raw).not.toContain('GOD IS LOVE');
   expect(raw).not.toMatch(/"(keyBits|bobKeyBits|plaintext|ciphertext)"\s*:/);
+});
+
+test('cap exhaustion after successful delivery cannot release any previous pad material', async ({ page }) => {
+  await preparePad(page);
+  await page.locator('#send-message').click();
+  await expect(page.locator('#recovered-output')).toHaveText('GOD IS LOVE');
+  expect(await numeric(page, '#key-balance')).toBe(2047);
+
+  await openStage(page, 'experiment');
+  await page.locator('#pulse-count').selectOption('1024');
+  // The cap is an acquisition stop, not a formula for the user's quotas.
+  await expect(page.locator('#key-target')).toHaveValue('7372');
+  await expect(page.locator('#test-target')).toHaveValue('7372');
+  expect(await numeric(page, '#key-balance')).toBe(0);
+  await expect(page.locator('#recovered-output')).not.toHaveText('GOD IS LOVE');
+  await completeBatch(page);
+  expect(await numeric(page, '#count-transmitted')).toBe(1024);
+
+  await openStage(page, 'evidence');
+  await expect(page.locator('#sample-decision')).toContainText(/insufficient statistics/i);
+  await openStage(page, 'reconcile');
+  await expect(page.locator('#reconcile-button')).toBeDisabled();
+  await openStage(page, 'key');
+  await expect(page.locator('#distill-button')).toBeDisabled();
+  await expect(page.locator('#key-status')).toContainText(/insufficient statistics/i);
+  await openDisclosures(page, '#panel-key');
+  expect(await numeric(page, '#teaching-key-bits')).toBe(0);
+  await openStage(page, 'message');
+  expect(await numeric(page, '#key-balance')).toBe(0);
+  await expect(page.locator('#send-message')).toBeDisabled();
+  const { data } = await report(page);
+  expect(data.status).toBe('insufficient-statistics');
+  expect(data.usage.remainingBits).toBe(0);
+  expect(data.usage.consumedBits).toBe(0);
+  expect(data.extraction).toBeNull();
+});
+
+test('an invalid target retires the pad safely and valid targets recover the full workflow', async ({ page }) => {
+  await preparePad(page);
+  await page.locator('#send-message').click();
+  await expect(page.locator('#recovered-output')).toHaveText('GOD IS LOVE');
+  expect(await numeric(page, '#key-balance')).toBe(2047);
+
+  await openStage(page, 'experiment');
+  await page.locator('#key-target').fill('');
+  expect(await numeric(page, '#key-balance')).toBe(0);
+  await expect(page.locator('#recovered-output')).not.toHaveText('GOD IS LOVE');
+  await expect(page.locator('#run-status')).toContainText(/target|quota|\bn\b|\bk\b/i);
+  await expect(page.locator('#run-status')).toContainText(/enter|valid|whole|integer|required|empty/i);
+  await expect(page.locator('#run-batch')).toBeDisabled();
+  await openStage(page, 'message');
+  await expect(page.locator('#send-message')).toBeDisabled();
+
+  await openStage(page, 'experiment');
+  await page.locator('#key-target').fill('7372');
+  await page.locator('#key-target').press('Tab');
+  await expect(page.locator('#test-target')).toHaveValue('7372');
+  await expect(page.locator('#run-batch')).toBeEnabled();
+  await completeBatch(page);
+  await openStage(page, 'reconcile');
+  await expect(page.locator('#reconcile-button')).toBeEnabled();
+  await page.locator('#reconcile-button').click();
+  await openStage(page, 'key');
+  await expect(page.locator('#distill-button')).toBeEnabled();
+  await page.locator('#distill-button').click();
+  await openStage(page, 'message');
+  await expect.poll(() => numeric(page, '#key-balance')).toBe(2135);
+  await page.locator('#send-message').click();
+  await expect(page.locator('#recovered-output')).toHaveText('GOD IS LOVE');
+  expect(await numeric(page, '#key-balance')).toBe(2047);
 });

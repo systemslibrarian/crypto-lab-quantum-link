@@ -46,8 +46,17 @@ function seedHash(value:string):number {
 function rng(suffix:string) { return Engine.seededRng(seedHash(state.seed+':'+suffix)); }
 function config():FiniteConfig {
   const epsilon=numeric('security-epsilon');
-  return {pulses:numeric('pulse-count'),loss:numeric('loss-rate')/100,noise:numeric('noise-rate')/100,
+  return {n:numeric('key-target'),k:numeric('test-target'),pulses:numeric('pulse-count'),loss:numeric('loss-rate')/100,noise:numeric('noise-rate')/100,
     qTol:numeric('qber-tolerance')/100,epsSec:epsilon,epsCor:epsilon};
+}
+function planInputIssue():string|null {
+  for (const [id,name] of [['key-target','key target n'],['test-target','test target k']]) {
+    const field=input(id), value=Number(field.value);
+    if (!field.value.trim() || !Number.isInteger(value) || value<1 || value>25000) {
+      return 'Choose a positive whole-number '+name+' from 1 to 25,000 before running. No key is available for an empty, zero, or invalid target.';
+    }
+  }
+  return null;
 }
 function snapshot():string { return JSON.stringify({seed:input('experiment-seed').value,...config()}); }
 let lastInputs=snapshot();
@@ -87,17 +96,25 @@ function settingsChanged():void {
   const next=snapshot();
   if (next===lastInputs) return;
   lastInputs=next;
-  retire('Settings changed. The previous run and teaching key were retired. Start a new batch.');
+  retire(planInputIssue() ?? 'Settings changed. The previous run and teaching key were retired. Start a new batch.');
 }
 function renderPlan():void {
-  const plan=Engine.makePlan(config());
-  text('loss-value',pct(plan.loss,0)); text('noise-value',pct(plan.noise,1));
-  text('run-experiment','Run '+fmt(plan.signalCap)+' signals');
+  const chosen=config(), issue=planInputIssue();
+  text('loss-value',pct(chosen.loss ?? .1,0)); text('noise-value',pct(chosen.noise ?? .01,1));
+  text('run-experiment','Run planned block');
+  for(const id of ['key-target','test-target']) {
+    const field=input(id), value=Number(field.value);
+    field.setAttribute('aria-invalid',String(!field.value.trim() || !Number.isInteger(value) || value<1 || value>25000));
+  }
+  if(issue){text('plan-status',issue);return;}
+  const plan=Engine.makePlan(chosen);
   text('plan-status','Before transmission: n = '+fmt(plan.keyTarget)+' Z key bits; k ≥ '+fmt(plan.testTarget)+
     ' X test bits; Q = '+pct(plan.qTol)+'. Maximum '+fmt(plan.leakCap)+' public parity bits. Stop when both quotas are reached, or at '+fmt(plan.signalCap)+' signals.');
 }
 async function beginRun():Promise<void> {
   if (state.busy || state.repeating) return;
+  const issue=planInputIssue();
+  if(issue){retire(issue);return;}
   retire('Preparing the fixed protocol plan…');
   state.seed=input('experiment-seed').value.trim() || 'quantum-link-1';
   input('experiment-seed').value=state.seed; lastInputs=snapshot();
@@ -134,6 +151,7 @@ function parameterMessage(run:FiniteRun):string {
   if (run.status==='insufficient-statistics') return 'Insufficient statistics: '+fmt(run.alice.length)+' of '+fmt(run.plan.keyTarget)+
     ' required Z key bits, and '+fmt(run.sampledIndices.length)+' of at least '+fmt(run.plan.testTarget)+' required X test bits. No key can be released.';
   if (run.status==='excessive-errors') return 'Protocol aborted: observed X-test QBER '+pct(run.qber)+' exceeds the preselected '+pct(run.plan.qTol)+' tolerance.';
+  if (!run.budget.outputLength) return 'Both quotas were reached and the test passed. Zero key, protocol stopped: the finite-sample and public-discussion costs exceed this block’s allowance. Plan a larger n and k; increasing only the browser cap does not change the bound.';
   return 'The separate basis quotas are met and observed X-test QBER '+pct(run.qber)+' passes the fixed '+pct(run.plan.qTol)+' tolerance. Reconciliation is available.';
 }
 function makeManual():void {
@@ -304,18 +322,25 @@ function protocolAbort():string|null {
 }
 function messageBits():number { return new TextEncoder().encode(el<HTMLTextAreaElement>('message-input').value).length*8; }
 function renderRecommendation():void {
+  const issue=planInputIssue();
+  if(issue){
+    const control=button('recommend-signals');control.hidden=true;
+    delete control.dataset.signals;delete control.dataset.n;delete control.dataset.k;
+    text('next-action',issue);return;
+  }
   const current=state.config ?? config(); const needed=messageBits();
   const abort=protocolAbort();
   const available=abort ? 0 : state.otp ? state.otp.keyBits.length-state.otp.cursor : completed() ? state.run!.budget.outputLength : 0;
   const needMore=completed() && (state.run!.status!=='passed' || abort !== null || available<needed);
-  const suggestion=Engine.recommendSignalCap(current,needed);
-  button('recommend-signals').hidden=!needMore || suggestion.signalCap===null;
-  if (suggestion.signalCap) {
+  const suggestion=Engine.recommendBlock(current,needed);
+  button('recommend-signals').hidden=!needMore || suggestion.n===null || suggestion.k===null || suggestion.signalCap===null;
+  if (suggestion.n!==null && suggestion.k!==null && suggestion.signalCap!==null) {
     button('recommend-signals').dataset.signals=String(suggestion.signalCap);
-    text('recommend-signals','Plan '+fmt(suggestion.signalCap)+' signals');
+    button('recommend-signals').dataset.n=String(suggestion.n); button('recommend-signals').dataset.k=String(suggestion.k);
+    text('recommend-signals','Plan n = '+fmt(suggestion.n)+', k = '+fmt(suggestion.k));
   }
   text('next-action',(abort ? abort+' Change the seed or settings and start another run. ' : '')+(needMore ? (suggestion.signalCap ?
-    'This message needs '+fmt(needed)+' unused bits. The next supported larger plan is '+fmt(suggestion.signalCap)+' signals, forecasting '+fmt(suggestion.outputLength)+' bits. '+suggestion.reason :
+    'This message needs '+fmt(needed)+' unused bits. A larger precommitted block uses n = '+fmt(suggestion.n!)+', k = '+fmt(suggestion.k!)+', forecasting '+fmt(suggestion.outputLength)+' bits. '+suggestion.reason :
     suggestion.reason) : completed() ? 'The displayed model length is conditional on successful reconciliation and confirmation. Extraction uses the fixed budget; it cannot replenish a used pad.' :
     'A zero result is a valid outcome. A larger planned experiment can reduce the relative cost of uncertainty.'));
 }
@@ -328,8 +353,8 @@ function renderBudget():void {
   text('budget-security',b ? fixed(b.securityCost,6) : '—');text('budget-output',(b && !protocolAbort() ? fmt(b.outputLength) : '0')+' bits');
   text('teaching-key-bits',fmt(state.extraction?.outputLength ?? 0));
   text('key-balance',fmt(state.otp ? state.otp.keyBits.length-state.otp.cursor : 0));
-  text('key-status',protocolAbort() ?? (!r ? 'Complete a batch to evaluate its fixed protocol plan.' : r.status!=='passed' ? parameterMessage(r) :
-    !b!.outputLength ? 'Zero key budget. The finite-sample, disclosure, and security costs leave no output bits under this plan.' :
+  text('key-status',planInputIssue() ?? protocolAbort() ?? (!r ? 'Complete a batch to evaluate its fixed protocol plan.' : r.status!=='passed' ? parameterMessage(r) :
+    !b!.outputLength ? 'Zero key, protocol stopped. This is a correct outcome: finite-sample, public parity, and security costs leave no output bits. A larger precommitted n and k can change the budget.' :
     'The fixed model budget permits '+fmt(b!.outputLength)+' bits if reconciliation and confirmation succeed.'));
   renderBudgetBars(b);renderRecommendation();
   if(state.scalingAttempted) drawKeyCurve();
@@ -346,7 +371,8 @@ function renderMilestones():void {
 }
 function renderButtons():void {
   const busy=state.busy || state.repeating;
-  button('run-experiment').disabled=busy;button('run-batch').disabled=busy;button('prepare-photon').disabled=busy;
+  const invalid=planInputIssue()!==null;
+  button('run-experiment').disabled=busy || invalid;button('run-batch').disabled=busy || invalid;button('prepare-photon').disabled=busy;
   button('play-toggle').disabled=!state.run || completed() || busy;button('next-photon').disabled=!state.run || completed() || busy;
   button('finish-run').disabled=!state.run || completed() || busy;
   button('reconcile-button').disabled=!completed() || state.run?.status!=='passed' || !!state.correction || busy;
@@ -468,22 +494,31 @@ function drawComparison():void{
   }));
 }
 function drawKeyCurve():void{
+  const issue=planInputIssue();
+  if(issue){
+    chartBase('key-chart','No forecast for invalid targets',issue);
+    text('planning-caption',issue);emptyRow(el('key-curve-body'),4,'Choose valid key and test targets to see the forecast.');return;
+  }
   const chosen=state.config ?? config();
-  const caps=[1024,2048,4096,8192,16384,32768,65536,100000];
-  const points=caps.map(cap=>Engine.projectKey(chosen,cap));
-  const chart=chartBase('key-chart','Planned key length versus signal cap','Forecasts assume quotas, testing, reconciliation, and confirmation succeed. The highlighted point uses the selected cap. Points are joined as a visual guide; the table gives exact integers.');
-  const max=Math.max(100,...points.map(p=>p.budget.outputLength));
-  const x=(n:number)=>75+n/100000*605,y=(n:number)=>205-n/max*175;
-  for(const f of [0,.5,1])chart.append(svgNode('text',{x:57,y:y(max*f)+6,'text-anchor':'end',fill:'#afc6cd','font-size':17},fmt(Math.round(max*f))));
-  chart.append(svgNode('polyline',{points:points.map(p=>x(p.signalCap)+','+y(p.budget.outputLength)).join(' '),fill:'none',stroke:'#a6d8ee','stroke-width':2}));
-  for(const p of points)chart.append(svgNode('circle',{cx:x(p.signalCap),cy:y(p.budget.outputLength),r:p.signalCap===(chosen.pulses ?? 1024)?7:4,
-    fill:p.signalCap===(chosen.pulses ?? 1024)?'#ffe0a3':'#65e6c6'}));
-  chart.append(svgNode('text',{x:375,y:239,'text-anchor':'middle',fill:'#afc6cd','font-size':17},'Maximum signals · 0 to 100,000'));
-  text('planning-caption','Forecast with Q = '+pct(chosen.qTol ?? .02)+' and the fixed disclosure cap. The highlighted point is '+
-    (completed()?'your run’s ':'the selected ')+fmt(chosen.pulses ?? 1024)+'-signal cap; passing the run is not guaranteed.');
+  const selectedN=chosen.n ?? 900,selectedK=chosen.k ?? 900;
+  if(selectedN<=0 || selectedK<=0)return;
+  const ratio=selectedK/selectedN;
+  const sizes=[...new Set([460,900,1500,3000,4500,9000,15000,22500,selectedN])].sort((a,b)=>a-b);
+  const points=sizes.map(n=>({n,k:Math.max(1,Math.round(n*ratio))})).filter(p=>p.k<=25000)
+    .map(p=>Engine.projectKey(chosen,p.n,p.k));
+  const chart=chartBase('key-chart','Planned key length versus nominal signal demand','Each forecast point chooses n and k before acquisition. The orange marker is the actual completed run. Nominal signal demand is a mean-count estimate, not a guaranteed stopping time.');
+  const maxY=Math.max(100,...points.map(p=>p.budget.outputLength));
+  const maxX=Math.max(1000,...points.map(p=>p.approximateSignalsForQuotas ?? 0),state.run?.counts.pulses ?? 0);
+  const x=(n:number)=>75+n/maxX*605,y=(n:number)=>205-n/maxY*175;
+  for(const f of [0,.5,1])chart.append(svgNode('text',{x:57,y:y(maxY*f)+6,'text-anchor':'end',fill:'#afc6cd','font-size':17},fmt(Math.round(maxY*f))));
+  chart.append(svgNode('polyline',{points:points.filter(p=>p.approximateSignalsForQuotas!==null).map(p=>x(p.approximateSignalsForQuotas!)+','+y(p.budget.outputLength)).join(' '),fill:'none',stroke:'#a6d8ee','stroke-width':2}));
+  for(const p of points)if(p.approximateSignalsForQuotas!==null)chart.append(svgNode('circle',{cx:x(p.approximateSignalsForQuotas),cy:y(p.budget.outputLength),r:4,fill:'#65e6c6'}));
+  if(completed() && state.run)chart.append(svgNode('circle',{cx:x(state.run.counts.pulses),cy:y(protocolAbort()?0:state.run.budget.outputLength),r:7,fill:'#ffe0a3'}));
+  chart.append(svgNode('text',{x:375,y:239,'text-anchor':'middle',fill:'#afc6cd','font-size':17},'Nominal signals for each block · 0 to '+fmt(Math.round(maxX))));
+  text('planning-caption','Forecasts grow the chosen n/k ratio at Q = '+pct(chosen.qTol ?? .02)+'. Nominal signals = (√n + √k)² / transmission. '+(completed()?'The orange point shows this run’s actual '+fmt(state.run!.counts.pulses)+' signals and model output. ':'')+'Increasing the browser cap alone does not change a completed block’s bound.');
   el('key-curve-body').replaceChildren(...points.map(p=>{
-    const row=document.createElement('tr');row.classList.toggle('selected',p.signalCap===(chosen.pulses ?? 1024));
-    for(const v of [fmt(p.signalCap),fmt(p.plan.keyTarget),fmt(p.budget.outputLength)]){const td=document.createElement('td');td.textContent=v;row.append(td);}return row;
+    const row=document.createElement('tr');row.classList.toggle('selected',p.plan.keyTarget===selectedN && p.plan.testTarget===selectedK);
+    for(const v of [fmt(p.plan.keyTarget),fmt(p.plan.testTarget),p.approximateSignalsForQuotas===null?'Unavailable':fmt(Math.ceil(p.approximateSignalsForQuotas)),fmt(p.budget.outputLength)]){const td=document.createElement('td');td.textContent=v;row.append(td);}return row;
   }));
 }
 function checkMeasurement():void{
@@ -505,8 +540,8 @@ function checkSifting():void{
 function checkScaling():void{
   const answer=select('prediction-scaling').value;if(!answer){text('scaling-feedback','Commit a prediction before revealing the curve.');return;}
   state.scalingAttempted=true;state.learned.scale=answer==='depends';el('planning-results').hidden=false;
-  text('scaling-feedback',state.learned.scale?'Correct. The deviation term shrinks with sample size while the security term is a fixed cost. Doubling signals can move the output from zero to positive, or change the usable fraction.':
-    answer==='exactly-double'?'Twice the signals do not force twice the key. Sampling uncertainty, rounding, and the fixed security cost change the usable fraction. Compare the forecast rows.':
+  text('scaling-feedback',state.learned.scale?'Correct. The cap only limits acquisition. Once the same n and k are reached, a larger cap leaves the bound unchanged. Larger precommitted blocks change finite-sample and fixed costs; compare their forecasts.':
+    answer==='exactly-double'?'A cap is not a sample size. Doubling it may let an incomplete block finish, but it does not change the bound for fixed n and k. The curve instead compares larger precommitted blocks and their nominal signal demand.':
     'Finite experiments can permit a positive output under the stated model. The small default run is too costly, but larger plans can cross the zero-key boundary.');
   drawKeyCurve();renderMilestones();
 }
@@ -537,7 +572,7 @@ for(const name of tabs){
 }
 input('view-full').addEventListener('change',()=>showTab(state.tab));
 document.querySelectorAll<HTMLButtonElement>('[data-go]').forEach(control=>control.addEventListener('click',()=>showTab(control.dataset.go as Tab,true)));
-for(const id of ['experiment-seed','pulse-count','loss-rate','noise-rate','qber-tolerance','security-epsilon']){
+for(const id of ['experiment-seed','key-target','test-target','pulse-count','loss-rate','noise-rate','qber-tolerance','security-epsilon']){
   el(id).addEventListener('input',settingsChanged);el(id).addEventListener('change',settingsChanged);
 }
 document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach(control=>control.addEventListener('click',()=>{
@@ -575,8 +610,8 @@ button('check-scaling').addEventListener('click',checkScaling);
 button('download-report').addEventListener('click',downloadReport);
 el('message-input').addEventListener('input',()=>{renderMessage();renderRecommendation();renderButtons();});
 button('recommend-signals').addEventListener('click',()=>{
-  const value=button('recommend-signals').dataset.signals;if(!value)return;
-  select('pulse-count').value=value;settingsChanged();showTab('experiment',true);
-  text('run-status','Larger plan selected: '+fmt(Number(value))+' signals. Review the fixed settings, then start a new batch. The forecast is not a guaranteed outcome.');
+  const data=button('recommend-signals').dataset;if(!data.signals || !data.n || !data.k)return;
+  select('pulse-count').value=data.signals;input('key-target').value=data.n;input('test-target').value=data.k;settingsChanged();showTab('experiment',true);
+  text('run-status','Larger block selected: n = '+fmt(Number(data.n))+', k = '+fmt(Number(data.k))+'. Review the fixed settings, then start a new batch. The forecast is not a guaranteed outcome.');
 });
 renderAll();showTab('photon');
