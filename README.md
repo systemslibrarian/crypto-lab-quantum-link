@@ -1,172 +1,150 @@
 # Quantum Link
 
-## BB84: from photons to a message
+## What It Is
 
-An original, browser-based teaching lab for [Crypto Lab](https://crypto-lab.systemslibrarian.dev/).
+An inspectable BB84 teaching lab: prepare and measure a photon, collect separate key and test bases, reconcile actual strings, calculate a finite-block key budget, and consume the resulting teaching pad to deliver a UTF-8 message.
 
-The visitor starts with a mission: generate enough shared teaching key material to deliver a message. The first release concentrates on **BB84**, measurement probabilities, normal channel noise, sampling uncertainty, explicit public discussion, and key consumption.
+This is **not production cryptography**. Quantum measurements and channel behavior are classical simulations. Public replay seeds make every bit reproducible; no output is secret. The XOR operations, independent decryption, parity queries, confirmation hashes, Toeplitz multiplication, and numerical budget are actually calculated.
 
-## What you can do
+The protocol specializes Tomamichel, Lim, Gisin, and Renner’s finite-key result to ideal single photons, trusted complementary bases, and an assumed authenticated classical channel. It precommits quotas, an abort tolerance, and a disclosure cap. A Wilson interval is displayed separately as descriptive sampling information. The model does not implement physical devices, classical-channel authentication, or a weak coherent source.
 
-- Choose Alice's bit and basis and Bob's basis in a five-step single-photon walkthrough.
-- Replay a batch using the same seed and settings.
-- Adjust 256–2,048 pulses, independent signal loss, ordinary readout noise, and the fraction disclosed for comparison.
-- Follow the selected event in an optical schematic and a filterable instructor ledger.
-- Inspect the public transcript separately from the simulated private records.
-- Compare expected readout noise with observed sample QBER and approximate 95% Wilson intervals.
-- Run 20 reproducible batches, save two runs for comparison, and download a local JSON report with your conclusion.
-- Reconcile the retained strings with a four-pass Cascade teaching variant and inspect actual public parity queries.
-- Apply a separately seeded Toeplitz exercise within an explicitly assumed entropy allowance.
-- Encrypt a UTF-8 message with unused pad bits and independently decrypt its ciphertext using Bob's extracted bits.
-- Observe atomic refusal when the available pad cannot cover a message. A source block can credit the inventory only once per run.
+## Exhibits
 
-The application opens with an unrun experiment. There are no successful measurements, key outputs, or security verdicts manufactured on page load.
+1. **One photon.** Choose Alice’s bit and basis and Bob’s basis. Step through preparation, probabilities, measurement, and basis comparison. The bench and inspector always refer to the same active example.
+2. **Run a batch.** Choose a reproducible seed, up to 100,000 signals, ordinary channel loss, local readout noise, fixed tolerance, and model security parameters. Settings appear before results. Z matches supply key candidates; X matches supply public tests.
+3. **Inspect the data.** Separate the public transcript from the private instructor ledger, inspect test QBER and descriptive uncertainty, repeat 20 batches, and compare saved runs.
+4. **Reconcile.** Run the four-pass Cascade teaching implementation with adaptive blocks and lookback. Inspect actual corrections, both parties’ disclosed parity bits, the fixed disclosure cap, and the Shannon reference.
+5. **Size the key.** Inspect the shrinking finite-key budget. Confirm agreement and extract only the permitted length. Predict what happens when the signal cap doubles, then compare a forecast curve and exact table. A zero or insufficient result offers a concrete larger-cap plan when one is available.
+6. **Send a message.** Encrypt actual UTF-8 bytes, decrypt at Bob with his separately calculated segment, and consume the pad exactly once. Export a JSON experiment report without private bit arrays, message text, or ciphertext.
 
-## Run locally
+The default interface shows one stage at a time. **Show all stages** opens the full notebook. Understanding milestones require correct predictions or explanations; playing an animation does not award them.
 
-A current Node.js release is sufficient for the application and engine tests. CI uses Node 24.
+## When to Use It
+
+Use it in an introductory quantum communication or cryptography lesson to connect measurements, public discussion, sampling uncertainty, a stated key-length theorem, and message-byte accounting.
+
+Do **not** use its output for real secrets, device qualification, hardware security certification, or a real QKD link. A successful simulated run does not satisfy the physical and secrecy assumptions needed in deployment.
+
+## Live Demo
+
+[Open Quantum Link](https://systemslibrarian.github.io/crypto-lab-quantum-link/)
+
+The small default plan deliberately has no usable finite-key output. Its preserved seed may also miss a basis quota; that is reported explicitly. The planner recommends a larger supported signal cap without promising that an individual run will pass.
+
+For a repeatable successful path, set the maximum to **32,768**, channel loss and readout noise to **0%**, tolerance to **2%**, and both epsilon parameters to **10⁻⁶**. Start and complete a batch, reconcile, distill, and deliver the default message. That fixed plan permits **2,135** teaching bits; the 11-byte message consumes **88**, leaving **2,047**.
+
+## What Can Go Wrong
+
+- **Missing basis observations:** output is refused if either precommitted quota is not reached. Zero test bits never become a zero-error estimate.
+- **Excessive observed errors:** the X-test error fraction must pass the tolerance chosen before transmission. The tolerance is not replaced by the measured rate.
+- **Reconciliation exceeds its cap:** no further parity is announced and no key is released.
+- **Confirmation disagreement:** independent universal-hash tags must agree before extraction.
+- **Zero numerical budget:** negative bounds are clipped to zero. There is no raw-key fallback.
+- **Insufficient unused pad:** the message is refused atomically and consumes no bits.
+- **Changed settings:** prior runs, output keys, and message results are retired. An unchanged input event preserves a current result.
+- **Public seed:** even a successful run produces reproducible teaching material, not confidential key bits.
+- **Unimplemented authentication:** the XOR exercise itself provides no message authentication; the protocol assumes authenticated public discussion.
+
+See [accuracy findings](docs/accuracy-findings.md) for the paper-to-code mapping and numerical corrections, and [the handoff](docs/HANDOFF.md) for the delivered scope and verification record.
+
+## Real-World Usage
+
+QKD establishes shared key material under physical and protocol assumptions. Message encryption is a separate operation. This lab makes that sequence visible while keeping the limitations of a seeded classical simulation explicit.
+
+The finite bound is a **gross model output**. Authentication-key consumption is not modeled and must not be inferred to be free. The reconciliation cap is deliberately conservative: this teaching variant publishes both parities, pads successful parity payloads to a fixed maximum, and charges that maximum in the bound.
+
+## How to Run Locally
+
+Node 24 or newer is required.
 
 ~~~sh
-git clone https://github.com/systemslibrarian/crypto-lab-quantum-link.git
-cd crypto-lab-quantum-link
+npm ci
 npm run dev
 ~~~
 
-Open **http://127.0.0.1:4173**. The local server binds to the loopback interface and serves only the five application assets.
+Vite serves the project under `/crypto-lab-quantum-link/`. The configured development and preview port is **4800**, with strict port binding. Browser tests verify the identity of the served lab.
 
-The browser application has no runtime dependencies, accounts, server-side storage, external scripts, or external fonts. Its HTML, CSS and ES modules can be served by any ordinary static host. A server is needed for reliable ES-module loading; double-clicking the HTML file is not the supported launch method.
+To preview the production build:
 
-## Tests
+~~~sh
+npm run build
+npm run preview -- --port 4800 --strictPort
+~~~
 
-The engine suite needs no installed packages:
+## Further reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Single-photon preparation and measurement.** IBM Quantum. Quantum key distribution. Qiskit in Classrooms, IBM Quantum Learning. Accessed December 26, 2026. [IBM Quantum Learning module](https://quantum.cloud.ibm.com/learning/en/modules/computer-science/quantum-key-distribution). Photon and experiment exhibits: follow preparation in Z and X bases, the measurement probabilities for matching and incompatible bases, and the public comparison of bases.
+- **Classical post-processing and proof assumptions.** European Telecommunications Standards Institute. Quantum Key Distribution (QKD); Security Proofs. ETSI GS QKD 005 V1.1.1, December 2010. [ETSI GS QKD 005 V1.1.1](https://www.etsi.org/deliver/etsi_gs/QKD/001_099/005/01.01.01_60/gs_QKD005v010101p.pdf). Evidence, reconciliation, and key exhibits: section 4.7 separates estimation, reconciliation, confirmation, privacy amplification, and authentication, and requires finite-block parameters to be stated.
+- **Authenticated communication and module boundaries.** European Telecommunications Standards Institute. Quantum Key Distribution (QKD); Common Criteria Protection Profile - Pair of Prepare and Measure Quantum Key Distribution Modules. ETSI GS QKD 016 V2.1.1, January 2024. [ETSI GS QKD 016 V2.1.1](https://www.etsi.org/deliver/etsi_gs/QKD/001_099/016/02.01.01_60/gs_QKD016v020101p.pdf). Evidence and key exhibits: sections 5.3.2 and 8.1.5 distinguish the quantum channel from authenticated classical communication. The lab states authentication and trusted-device requirements as assumptions.
+- **Cascade reconciliation.** Jesus Martinez-Mateo, Christoph Pacher, Momtchil Peev, Alex Ciurana, Vicente Martin. Demystifying the information reconciliation protocol cascade. Quantum Information and Computation 15(5&6), 453–477 (2015). [doi:10.26421/qic15.5-6-6](https://doi.org/10.26421/qic15.5-6-6). Reconciliation exhibit: Table 1 and section 3.1 describe the initial block-size heuristic, successive passes, and interactive parity comparisons. The lab exposes its conservative count of both public parity values.
+- **Finite-key bound.** Marco Tomamichel, Charles Ci Wen Lim, Nicolas Gisin, Renato Renner. Tight finite-key analysis for quantum cryptography. Nature Communications 3(1), article 634 (2012). [doi:10.1038/ncomms1631](https://doi.org/10.1038/ncomms1631). Experiment, evidence, and key exhibits: read the separate key and test bases, the tolerance fixed before sampling, the finite-sample correction, and the subtraction of reconciliation and security costs.
+- **One-time-pad key consumption.** Alan Mink, Xiao Tang, LiJun Ma, Tassos Nakassis, Barry Hershman, Joshua C. Bienfang, David Su, Ron Boisvert, Charles W. Clark, Carl J. Williams. High speed quantum key distribution system supports one-time pad encryption of real-time video. Quantum Information and Computation IV, Proceedings of SPIE 6244, 62440M (2006). [doi:10.1117/12.664114](https://doi.org/10.1117/12.664114). Message exhibit: the NIST demonstration explains the key-rate requirement for one-time-pad use—each transmitted data bit consumes one fresh pad bit.
+
+<!-- END GENERATED FURTHER READING -->
+
+## Related Demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [BB84](https://systemslibrarian.github.io/crypto-lab-bb84/)
+- [E91](https://systemslibrarian.github.io/crypto-lab-e91/)
+- [Quantum Entropy](https://systemslibrarian.github.io/crypto-lab-quantum-entropy/)
+- [Key Lifecycle](https://systemslibrarian.github.io/crypto-lab-key-lifecycle/)
+
+<!-- END GENERATED RELATED DEMOS -->
+
+## Build & Verify
 
 ~~~sh
 npm test
-~~~
-
-For Chromium interaction tests and screenshots:
-
-~~~sh
-npm install
+npm run test:mutations
+npm run build
 npx playwright install chromium
-npm run test:browser
+npm run test:a11y
+npm run test:browser-mutations
 ~~~
 
-The browser test dependency is pinned in package.json. GitHub Actions runs both suites on pushes and pull requests, installs Chromium, and retains the browser report and screenshots. Tests have no retries that would hide a first-run failure.
+- The **20 original engine tests** remain unchanged and are executed with an exact-count guard.
+- **22 finite-key and channel tests** cover independent numerical fixtures, basis separation, refusal conditions, accounting, and packed/scalar Toeplitz equivalence.
+- Browser regressions cover the actual workflow, Unicode delivery, exhaustion, resets, no-op inputs, manual/batch separation, prediction milestones, report export, and narrow-screen layout.
+- The production-build accessibility gate drives real tabs and disclosures. It checks axe findings plus composed text contrast, control boundaries, names, reduced motion, and server identity.
+- Source mutations remove the finite-sample penalty or disclosure charge and must fail an independently pinned numerical fixture. Browser mutations exercise the actual contrast and limitation checks, with build-success and restored-source requirements.
+- Test runners reject empty or skipped suites.
 
-Coverage includes ideal basis behavior, sampling removal, deterministic replay, noise statistics, missing observations, parity accounting, finite-pass reconciliation failures, zero entropy output, independent endpoint decryption, Unicode byte accounting, key exhaustion, replay/reset behavior, mobile layout, accessible control names, repeated experiments, and report contents.
+The deployment gate runs the full suite on pushes, pull requests, and manual dispatch. Pull requests are tested but never deployed. Dependabot groups npm minor/patch updates and Actions updates; its auto-merge waits for the same full gate and explicitly dispatches deployment after a successful merge.
 
-## The model
+Vite emits `deployment.json` with the source commit and SHA-256/length of each built JavaScript and CSS asset. After publishing, the live verifier checks the public page’s commit, the manifest, each asset’s MIME type, byte length, and hash.
 
-### Classical simulation and replay
+## Performance
 
-This is classical software. It sends no quantum signals, establishes no remote identities, and certifies no practical QKD link.
+The signal cap is 100,000. The ledger renders 24 rows per page. Reconciliation stores at most 400 trace rows and 128 indices per trace record while counting every actual parity disclosure. The interface shows at most 80 trace entries.
 
-The replay seed is public. It determines the simulation's random choices, including its teaching keys. Those keys are therefore **not secret** and must not protect real data. Starting the same experiment with the same seed intentionally recreates the same teaching run; the one-time inventory rule applies within that run.
+Toeplitz multiplication packs exact GF(2) operations into 32-bit words. The scalar implementation remains available as a regression reference. Long operations yield before calculation so the busy state paints; repeated batches yield between runs and discard cancelled results.
 
-The manual experiment uses ideal preparation and measurement. Batch noise is explicitly an independent flip of Bob's classical readout bit, not a calibrated phase-drift or device model. Signal loss is independent of the selected bit and bases.
+## Source layout
 
-For matching bases without noise, Bob obtains Alice's bit. For incompatible bases, either result has probability one half. With equally likely basis choices, approximately half of detected signals are eligible for sifting.
+| File | Responsibility |
+|---|---|
+| `src/channel.ts` | Typed photon preparation, transmission/loss, and Bob-side measurement/readout noise |
+| `src/engine.ts` | Fixed plan, basis-separated acquisition, finite budget, bounded Cascade, confirmation, extraction, forecasts |
+| `src/types.ts` | Shared model interfaces |
+| `src/main.ts` | Guided state, coherent inspectors, user actions, charts, reports, and teaching-key lifecycle |
+| `src/styles.css`, `src/chrome.css` | Lab presentation and fleet chrome |
+| `engine.mjs`, `engine.test.mjs` | Preserved original engine and its 20 regression tests |
+| `src/engine.test.ts` | New protocol and numerical fixtures |
+| `e2e/` | Functional, claims, and accessibility checks |
+| `src/reading.json`, `src/related.json` | Authoritative bibliography and related-demo data |
 
-### Sampling and uncertainty
+Concept inspiration: [valleyofblackpanther/QKDSimulator](https://github.com/valleyofblackpanther/QKDSimulator) and [Sheng254/QKDSimulator](https://github.com/Sheng254/QKDSimulator). This repository has its own interface and teaching model.
 
-A uniformly selected subset of compatible detections is disclosed and removed from both candidate strings. Observed QBER is the number of mismatches divided by the number of disclosed comparisons. With no comparisons it is null, not zero.
+MIT License. Copyright (c) 2026 Paul Clark.
 
-The configured noise probability is shown as an expectation separately from measured results. Repeated batches use distinct, reproducible seed streams.
+---
 
-Wilson intervals illustrate approximate sampling uncertainty for an independent-error model. They are **not** finite-key secrecy bounds, a diagnosis of an error's cause, or a security certificate. No universal 11% security switch is used.
+*One of the browser demos in the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
 
-### Public discussion
-
-Classical-channel authentication is an explicit assumption, not an implemented service. Bases, detection positions, disclosed comparison bits, parity discussion, confirmation data, extraction seeds, and ciphertext have public roles in the illustration.
-
-The instructor ledger can display private simulated data for teaching. It is not presented as information that the real protocol would publish. The separate public transcript describes the distinction.
-
-### Reconciliation
-
-The Cascade teaching variant uses four shuffled passes, growing blocks, parity comparisons, binary searches, and lookback to earlier blocks. It conservatively counts both publicly announced parity values: two bits per query. Its algorithm locates discrepancies using parity, not a hidden comparison oracle.
-
-The simulator computes the residual discrepancy count afterward for explanatory feedback. Four passes can leave unresolved patterns. A separate 32-bit universal-hash agreement tag is checked before an output is allowed. The familiar collision bound assumes independent uniform seed bits; a publicly seeded browser replay is an illustration, not a security claim.
-
-Changing the assumed entropy allowance before a successful extraction reuses the same confirmation seed and tag. It does not silently disclose fresh tags while accounting for only one.
-
-### Assumed extraction budget
-
-The visitor supplies an **assumed pre-disclosure entropy allowance**. The application does not estimate that allowance from QBER.
-
-The maximum teaching output is:
-
-~~~text
-max(0, floor(assumed allowance)
-       - public parity bits
-       - 32 confirmation-tag bits
-       - 32 teaching-margin bits)
-~~~
-
-An agreement-tag mismatch releases no output. A nonpositive allowance releases no output. There is no fallback to copying raw or reconciled bits.
-
-Alice and Bob apply the same separately chosen Toeplitz seed to their own reconciled strings. Confirmation and extraction use separate portions of the deterministic teaching random stream. The page states the assumptions and never presents this budget as a complete finite-key proof.
-
-### Message delivery
-
-TextEncoder determines the actual UTF-8 byte count. GOD IS LOVE is 11 bytes, requiring 88 pad bits for the message payload. The one-time pad is applied to bytes; ciphertext is displayed in hexadecimal.
-
-Bob's text is calculated by decrypting the ciphertext with Bob's independently extracted corresponding segment and decoding the resulting bytes. It is not copied from Alice's input.
-
-An insufficient-key request changes neither the pad cursor nor the existing delivery. Successful extraction is locked for that source block, so repeated clicks cannot replenish a consumed inventory. Starting a new run clears previous delivery and inventory state.
-
-OTP encryption alone does not authenticate the message. This lab implements no authenticated network messenger.
-
-## Experiment reports
-
-Download lab report produces quantum-link-experiment.json locally. It records:
-
-- model/version, replay seed, settings and counts;
-- the disclosed sample, observations and interval;
-- reconciliation disclosures and assumed extraction allowance;
-- key consumption totals;
-- repeated-run summaries, saved comparisons, and the visitor's conclusion;
-- the model's limitations.
-
-Reports exclude raw key arrays, ciphertext, and message text. No report or message is uploaded by the application. Because a replay seed recreates the simulation, the report is reproducibility material, not secret-key storage.
-
-## Files
-
-| File | Purpose |
-| --- | --- |
-| index.html | Accessible teaching interface, references and glossary |
-| style.css | Responsive Crypto Lab presentation |
-| app.mjs | Walkthrough, statistics, report and message interaction |
-| engine.mjs | BB84, sampling, reconciliation, extraction and OTP functions |
-| engine.test.mjs | Independent functional/statistical checks |
-| tests/browser.spec.mjs | Chromium workflows and screenshots |
-| dev-server.mjs | Local static preview server |
-| .github/workflows/check.yml | Engine and browser CI |
-| .github/workflows/deploy.yml | Manual GitHub Pages deployment |
-
-## Hosting
-
-The repository includes a manual **Publish Quantum Link to Pages** workflow. To use GitHub Pages, select GitHub Actions as the repository's Pages source, then run that workflow. The deployment packages only the static application assets.
-
-Saving source and passing checks do not themselves publish a live site. The workflow is manual so that deployment is a distinct action.
-
-## Sources and inspiration
-
-Primary references:
-
-- [IBM Quantum Learning — Quantum key distribution](https://quantum.cloud.ibm.com/learning/en/modules/computer-science/quantum-key-distribution): state preparation and measurement.
-- [ETSI GS QKD 005 — Security Proofs](https://www.etsi.org/deliver/etsi_gs/QKD/001_099/005/01.01.01_60/gs_QKD005v010101p.pdf): sifting, reconciliation, confirmation, privacy amplification and assumptions.
-- [ETSI GS QKD 016 — Pair of Prepare and Measure Quantum Key Distribution Modules](https://www.etsi.org/deliver/etsi_gs/QKD/001_099/016/02.01.01_60/gs_QKD016v020101p.pdf): authenticated classical discussion and key-establishment requirements.
-- [NIST — High Speed Quantum Key Distribution System Supports One-Time Pad Encryption of Real-Time Video](https://www.nist.gov/publications/high-speed-quantum-key-distribution-system-supports-one-time-pad-encryption-real-time): one pad bit per data bit.
-
-Concept inspiration: [valleyofblackpanther/QKDSimulator](https://github.com/valleyofblackpanther/QKDSimulator) and [Sheng254/QKDSimulator](https://github.com/Sheng254/QKDSimulator). Quantum Link uses an original interface and implementation.
-
-Related Crypto Lab lessons: [BB84](https://systemslibrarian.github.io/crypto-lab-bb84/), [E91](https://systemslibrarian.github.io/crypto-lab-e91/), and [Quantum Entropy](https://systemslibrarian.github.io/crypto-lab-quantum-entropy/).
-
-## Author and license
-
-Paul “The Cipher Librarian” Clark · [Crypto Lab](https://crypto-lab.systemslibrarian.dev/)
-
-To God be the Glory.
-
-MIT License. See LICENSE.
+*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*

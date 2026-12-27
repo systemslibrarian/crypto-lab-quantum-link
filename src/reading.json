@@ -1,0 +1,140 @@
+[
+  {
+    "label": "Single-photon preparation and measurement",
+    "citation": "IBM Quantum. Quantum key distribution. Qiskit in Classrooms, IBM Quantum Learning. Accessed December 26, 2026.",
+    "doi": null,
+    "catalogId": null,
+    "catalogStatus": "Master Catalog identifier not matched in this implementation review.",
+    "checkedUtc": "2026-12-27",
+    "checkedLocalDate": "2026-12-26",
+    "checkedLocalTimezone": "America/New_York",
+    "officialSource": "https://quantum.cloud.ibm.com/learning/en/modules/computer-science/quantum-key-distribution",
+    "linkLabel": "IBM Quantum Learning module",
+    "noDoiReason": "The official teaching module displays no DOI for the module.",
+    "supportedExhibits": [
+      "panel-photon",
+      "panel-experiment"
+    ],
+    "sectionsRead": [
+      "QKD step 1: Alice's random bits and random bases",
+      "QKD step 2: Bob's random bases",
+      "QKD step 3: Public discussion of bases"
+    ],
+    "note": "Photon and experiment exhibits: follow preparation in Z and X bases, the measurement probabilities for matching and incompatible bases, and the public comparison of bases."
+  },
+  {
+    "label": "Classical post-processing and proof assumptions",
+    "citation": "European Telecommunications Standards Institute. Quantum Key Distribution (QKD); Security Proofs. ETSI GS QKD 005 V1.1.1, December 2010.",
+    "doi": null,
+    "catalogId": null,
+    "catalogStatus": "Master Catalog identifier not matched in this implementation review.",
+    "checkedUtc": "2026-12-27",
+    "checkedLocalDate": "2026-12-26",
+    "checkedLocalTimezone": "America/New_York",
+    "officialSource": "https://www.etsi.org/deliver/etsi_gs/QKD/001_099/005/01.01.01_60/gs_QKD005v010101p.pdf",
+    "linkLabel": "ETSI GS QKD 005 V1.1.1",
+    "noDoiReason": "The official specification supplies its ETSI identifier and version; no DOI is supplied in the publication header.",
+    "supportedExhibits": [
+      "panel-evidence",
+      "panel-reconcile",
+      "panel-key"
+    ],
+    "sectionsRead": [
+      "4.2 Structure of QKD protocols",
+      "4.7 Classical protocol",
+      "4.7.1–4.7.6 Sifting through authentication"
+    ],
+    "note": "Evidence, reconciliation, and key exhibits: section 4.7 separates estimation, reconciliation, confirmation, privacy amplification, and authentication, and requires finite-block parameters to be stated."
+  },
+  {
+    "label": "Authenticated communication and module boundaries",
+    "citation": "European Telecommunications Standards Institute. Quantum Key Distribution (QKD); Common Criteria Protection Profile - Pair of Prepare and Measure Quantum Key Distribution Modules. ETSI GS QKD 016 V2.1.1, January 2024.",
+    "doi": null,
+    "catalogId": null,
+    "catalogStatus": "Master Catalog identifier not matched in this implementation review.",
+    "checkedUtc": "2026-12-27",
+    "checkedLocalDate": "2026-12-26",
+    "checkedLocalTimezone": "America/New_York",
+    "officialSource": "https://www.etsi.org/deliver/etsi_gs/QKD/001_099/016/02.01.01_60/gs_QKD016v020101p.pdf",
+    "linkLabel": "ETSI GS QKD 016 V2.1.1",
+    "noDoiReason": "The official specification supplies its ETSI identifier and version; no DOI is supplied in the publication header.",
+    "supportedExhibits": [
+      "panel-evidence",
+      "panel-key"
+    ],
+    "sectionsRead": [
+      "5.3.2 TOE definition",
+      "8.1.5 Authenticated classical channel",
+      "9.1 FCS_QKD.1 post-processing requirements"
+    ],
+    "note": "Evidence and key exhibits: sections 5.3.2 and 8.1.5 distinguish the quantum channel from authenticated classical communication. The lab states authentication and trusted-device requirements as assumptions."
+  },
+  {
+    "label": "Cascade reconciliation",
+    "citation": "Jesus Martinez-Mateo, Christoph Pacher, Momtchil Peev, Alex Ciurana, Vicente Martin. Demystifying the information reconciliation protocol cascade. Quantum Information and Computation 15(5&6), 453–477 (2015).",
+    "doi": "10.26421/qic15.5-6-6",
+    "catalogId": null,
+    "catalogStatus": "Master Catalog identifier not matched in this implementation review.",
+    "checkedUtc": "2026-12-27",
+    "checkedLocalDate": "2026-12-26",
+    "checkedLocalTimezone": "America/New_York",
+    "officialSource": "https://arxiv.org/abs/1407.3257",
+    "crossrefSource": "https://api.crossref.org/works?query.title=Demystifying+the+Information+Reconciliation+Protocol+Cascade&rows=3",
+    "crossrefCheckedUtc": "2026-12-27T00:50:31.770Z",
+    "metadataNote": "Crossref verified the title, ordered author names, venue, pages, year, and DOI. The volume and issue are supplied by the matching arXiv journal reference.",
+    "supportedExhibits": [
+      "panel-reconcile"
+    ],
+    "sectionsRead": [
+      "Table 1",
+      "3.1 Original Cascade"
+    ],
+    "note": "Reconciliation exhibit: Table 1 and section 3.1 describe the initial block-size heuristic, successive passes, and interactive parity comparisons. The lab exposes its conservative count of both public parity values."
+  },
+  {
+    "label": "Finite-key bound",
+    "citation": "Marco Tomamichel, Charles Ci Wen Lim, Nicolas Gisin, Renato Renner. Tight finite-key analysis for quantum cryptography. Nature Communications 3(1), article 634 (2012).",
+    "doi": "10.1038/ncomms1631",
+    "catalogId": null,
+    "catalogStatus": "Master Catalog identifier not matched in this implementation review.",
+    "checkedUtc": "2026-12-27",
+    "checkedLocalDate": "2026-12-26",
+    "checkedLocalTimezone": "America/New_York",
+    "officialSource": "https://arxiv.org/abs/1103.4130",
+    "crossrefSource": "https://api.crossref.org/works/10.1038%2Fncomms1631",
+    "crossrefCheckedUtc": "2026-12-27T00:50:28.082Z",
+    "supportedExhibits": [
+      "panel-experiment",
+      "panel-evidence",
+      "panel-key"
+    ],
+    "sectionsRead": [
+      "Device model and protocol definition",
+      "Table I",
+      "Equation (2)",
+      "Supplementary Theorem 2 and Equations (S3)–(S4)"
+    ],
+    "note": "Experiment, evidence, and key exhibits: read the separate key and test bases, the tolerance fixed before sampling, the finite-sample correction, and the subtraction of reconciliation and security costs."
+  },
+  {
+    "label": "One-time-pad key consumption",
+    "citation": "Alan Mink, Xiao Tang, LiJun Ma, Tassos Nakassis, Barry Hershman, Joshua C. Bienfang, David Su, Ron Boisvert, Charles W. Clark, Carl J. Williams. High speed quantum key distribution system supports one-time pad encryption of real-time video. Quantum Information and Computation IV, Proceedings of SPIE 6244, 62440M (2006).",
+    "doi": "10.1117/12.664114",
+    "catalogId": null,
+    "catalogStatus": "Master Catalog identifier not matched in this implementation review.",
+    "checkedUtc": "2026-12-27",
+    "checkedLocalDate": "2026-12-26",
+    "checkedLocalTimezone": "America/New_York",
+    "officialSource": "https://www.nist.gov/publications/high-speed-quantum-key-distribution-system-supports-one-time-pad-encryption-real-time",
+    "crossrefSource": "https://api.crossref.org/works?query.title=High+Speed+Quantum+Key+Distribution+System+Supports+One-Time+Pad+Encryption+of+Real-Time+Video&rows=3",
+    "crossrefCheckedUtc": "2026-12-27T00:50:36.049Z",
+    "metadataNote": "The citation preserves Crossref's ordered author name forms; the official NIST record expands some given names differently. The original official NIST source URL is retained.",
+    "supportedExhibits": [
+      "panel-message"
+    ],
+    "sectionsRead": [
+      "Official NIST publication abstract"
+    ],
+    "note": "Message exhibit: the NIST demonstration explains the key-rate requirement for one-time-pad use—each transmitted data bit consumes one fresh pad bit."
+  }
+]
