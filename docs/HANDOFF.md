@@ -6,7 +6,7 @@ Prepared December 26, 2026 (America/New_York).
 
 **Implementation commit:** [8984d9d3ca8fd6900a5dbb7c396b27ed01fdb2db](https://github.com/systemslibrarian/crypto-lab-quantum-link/commit/8984d9d3ca8fd6900a5dbb7c396b27ed01fdb2db).
 
-This document is added in a documentation-only child of that implementation commit. Its application source is the implementation revision above. GitHub Actions tests the document's commit; the served page's build-commit metadata and `deployment.json` identify the actual live release.
+The application source is the implementation revision above. Subsequent commits update the handoff and temporary catalog-verification tooling. GitHub Actions tests each pushed main revision; the served page's build-commit metadata and `deployment.json` identify the actual live release.
 
 Repository: [systemslibrarian/crypto-lab-quantum-link](https://github.com/systemslibrarian/crypto-lab-quantum-link). Work is integrated on **main**, without branches. The original engine and all 20 original compatibility tests remain unchanged.
 
@@ -53,7 +53,7 @@ Primary source: Tomamichel, Lim, Gisin and Renner, *Tight finite-key analysis fo
 | Reconciliation | `reconcileFinite` counts both public parity values. A precommitted maximum payload is charged; successful transcripts are padded to it and overrun aborts before more parity |
 | Confirmation | `ceil(log2(1/eps_cor))` independent universal-hash tag bits: 20 at 1e-6 |
 | Security cost | `log2(2/(eps_sec^2 * eps_cor))`; the secrecy parameter is squared. This already covers confirmation, which is not subtracted again |
-| Output | Floor the positive bound; zero for negative bound, failed acquisition/test/reconciliation/tag, or invalid parameters. Only successful extraction initializes a pad |
+| Output | Floor the positive bound; nonpositive bounds and failed acquisition/test/reconciliation/tag checks release no key. Invalid parameters are refused by validation before calculation. Only successful extraction initializes a pad |
 
 The key equation is **n(1 - h(Q_tol + mu)) - leak_EC - log2(2/(eps_sec² eps_cor))**. The general theorem's parameter substitution eps = eps_sec/4 and eps-bar = eps_sec/2 gives the squared secrecy term.
 
@@ -85,13 +85,15 @@ The successful browser fixture explicitly chooses **n = k = 7,372**, cap **32,76
 
 The reviewer's “about 3,800 signals” is reasonable for a different nominal-count forecast: tolerance 1%, idealized leakage ceil(1.2 n h(0.01)), and n = k = 834 require nominally **3,706.67 signals** at 10% loss for 88 output bits. Splitting a combined epsilon of 1e-6 requires n = k = 862, nominally **3,831.11 signals**. Neither is a guaranteed stopping time. This lab uses a different fixed tolerance and conservative two-sided parity cap.
 
+Block recommendations also respect both 25,000-bit target limits. The regression rejects the formerly invalid skewed recommendation from n = 900, k = 25,000 while retaining legal boundary recommendations.
+
 The graph's horizontal coordinate **(sqrt(n) + sqrt(k))² / transmission** is explicitly a nominal count estimate, not the expectation or guarantee of the random stopping time. The actual run has its own marker.
 
 Further derivations, limitations and reproducible settings: [accuracy-findings.md](accuracy-findings.md).
 
 ## Verification and deployment
 
-The authority is [Publish Quantum Link to Pages](https://github.com/systemslibrarian/crypto-lab-quantum-link/actions/workflows/deploy.yml). It requires all ordinary tests and all five mutation probes before publication. The explicit-quota candidate [d75db15](https://github.com/systemslibrarian/crypto-lab-quantum-link/commit/d75db15ecc65443b7301fb8ddea5a640eacd527e) passed the entire application gate and served-byte verification in [run 52036085242](https://github.com/systemslibrarian/crypto-lab-quantum-link/actions/runs/52036085242): 20 original tests, 26 then-current unit tests, 28 browser cases and all five mutations. This revision adds one target-range regression and precise non-DOI citation wording; its full rerun is required.
+The authority is [Publish Quantum Link to Pages](https://github.com/systemslibrarian/crypto-lab-quantum-link/actions/workflows/deploy.yml). It requires all ordinary tests and all five mutation probes before publication. The explicit-quota candidate [d75db15](https://github.com/systemslibrarian/crypto-lab-quantum-link/commit/d75db15ecc65443b7301fb8ddea5a640eacd527e) passed the entire application gate and served-byte verification in [run 52036085242](https://github.com/systemslibrarian/crypto-lab-quantum-link/actions/runs/52036085242): 20 original tests, 26 then-current unit tests, 28 browser cases and all five mutations. The current application revision [48aef4a](https://github.com/systemslibrarian/crypto-lab-quantum-link/commit/48aef4a00bca73c9e83a07009af20ad6893f087b) then passed [run 52037272251](https://github.com/systemslibrarian/crypto-lab-quantum-link/actions/runs/52037272251): **20 legacy + 25 model + 2 reading + 28 browser = 75 tests**, no skips, all five mutations caught, and exact live commit/asset verification. It includes the target-range regression and explicit non-DOI citation wording.
 
 The negative-claim test independently repeats successful extraction and delivery in two browser contexts from the public settings and replay seed, then requires the visible statement that these reproducible bits have no real secrecy. Removing that statement must fail the owning test.
 

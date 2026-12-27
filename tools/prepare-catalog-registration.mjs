@@ -62,10 +62,10 @@ function handInputs(){
  const range='a35cbe4a9d9967bc9fe9aa317dc36e70094695b2..'+requested[slug];
  const changed=capture('git',['diff','--name-only',range],lab).trim().split('\n').filter(Boolean);
  const substantive=changed.filter(f=>f.startsWith('src/')||['engine.mjs','index.html','app.mjs'].includes(f));
- const note='Reviewed the finite-key teaching model, single-photon measurement, fixed basis-specific key/test targets, public transcript, bounded Cascade parity accounting, packed Toeplitz confirmation/extraction and independently calculated OTP decryption. Parameters are precommitted; nonpositive finite budgets produce no key. Public replay seeds provide no real secrecy. Ideal single photons, trusted devices and an authenticated classical channel are stated assumptions. This educational numerical application of a published bound is not a software security proof. No local attack implementation or student Challenge is present.';
+ const note='Reviewed the finite-key teaching model, single-photon measurement, fixed basis-specific key/test targets, public transcript, bounded Cascade parity accounting, packed Toeplitz confirmation/extraction and independently calculated OTP decryption. Parameters are precommitted; nonpositive finite budgets produce no key. Public replay seeds provide no real secrecy. Ideal single photons, trusted devices and an authenticated classical channel are stated assumptions. This educational numerical application of a published bound is not a software security proof. No local attack implementation or student Challenge is present. SHA-256 and SHA-1 occur only in build-byte verification and temporary Git-object/registration tooling, not learner-facing constructions. SNOW 2.0 appears only in a temporary corpus-count maintenance string. Exclude these tooling-only algorithm credits and references; retain the genuine E91 related-reading reference.';
  mutateJSON(path.join(hub,'tools/catalog-reviewed.json'),v=>{
   insist(!v[slug],'Review entry already exists');
-  v[slug]={commit:requested[slug],range,reviewed:'2026-12-26',reason:'Original-to-current range changes '+changed.length+' paths. Implementation-bearing paths: '+substantive.join(', ')+'. Complete path list is in the registration artifact.',add:pins,remove:[],covered:['TypeScript'],implementation:'local TypeScript educational model',note,reviewedCommit:requested[slug]};
+  v[slug]={commit:requested[slug],range,reviewed:'2026-12-26',reason:'Original-to-current range changes '+changed.length+' paths. Implementation-bearing paths: '+substantive.join(', ')+'. Complete path list is in the registration artifact.',add:pins,remove:['SHA-256','SHA-1'],removeReferences:['SHA-256','SHA-1','SNOW 2.0'],covered:['TypeScript'],implementation:'local TypeScript educational model',note,reviewedCommit:requested[slug]};
  });
  writeJSON(path.join(out,'source-review.json'),{commit:requested[slug],range,changed,pins,note,additionalReviewedOperation:{name:'Cascade',anchor:proofAnchor('src/engine.ts','export function adaptiveCascade('),machineCredit:'No matching catalog vocabulary term; retained in visible chip and review note only.'}});
  mutateJSON(path.join(hub,'tools/lab-levels.json'),v=>{
@@ -238,7 +238,16 @@ try{
  await run('port-registry-write','node',['tools/port-sync.js']);
  const portsAfter=json(path.join(hub,'tools/playwright-ports.json'));
  insist(Array.isArray(portsBefore)&&Array.isArray(portsAfter),'Port registry schema changed');
- insist(portsAfter.length===portsBefore.length+1&&portsAfter.some(r=>r.lab===slug&&r.port===4800),'Expected exactly Quantum Link on port4800');
+ const additions=portsAfter.filter(row=>!portsBefore.some(old=>old.lab===row.lab));
+ const expectedAdditions=[{port:4692,lab:'crypto-lab-structure-lens'},{port:4800,lab:slug}];
+ insist(JSON.stringify(additions)===JSON.stringify(expectedAdditions),'Canonical port additions differ from the two reviewed rows');
+ insist(portsAfter.length===portsBefore.length+2,'Expected exactly two reviewed port additions');
+ writeJSON(path.join(out,'incidental-port-registration.json'),{
+  subject:'crypto-lab-structure-lens',port:4692,commit:bases['crypto-lab-structure-lens'],
+  configBlob:capture('git',['rev-parse','HEAD:playwright.config.ts'],path.join(fleet,'crypto-lab-structure-lens')).trim(),
+  reviewedConfigBlob:'280703a195b3c4f5e626599311f4df82bf2e3bc2',
+  scope:'Preserve the additional real row found by the canonical registry generator. No app, card or Challenge changes are made for this sibling. Its missing catalog/census status remains a separate reported finding.'
+ });
  for(const row of portsBefore)insist(JSON.stringify(portsAfter.find(r=>r.lab===row.lab))===JSON.stringify(row),'Unrelated port row changed '+row.lab);
  await run('dispatch-census-add','node',['tools/dispatch-census.js','write','--lab',slug]);
  // Canonical report inspects navigation/markup/assets. It never presses Run or executes student code.
@@ -248,8 +257,29 @@ try{
  prepareCorpus();
  await run('corpus-overview-write','node',['tools/corpus-sync.js','overview','--write']);
  syncCounselReadme();
- for(const file of ['readme-sync.js','catalog-sync.js','concept-sync.js','llms-sync.js','news-build.js','findability.js','knowledge-map-sync.js','teach-build.js','level-sync.js','lab-dates.js','port-sync.js','dispatch-sync.js','theme-sync.js','gate-sync.js','deploy-sync.js','corpus-sync.js'])await run('check-'+file,'node',['tools/'+file,'check'],hub,false);
+ for(const file of ['fleet-sync.js','dispatch-comment-sync.js','dispatch-census.js','readme-sync.js','catalog-sync.js','concept-sync.js','llms-sync.js','news-build.js','findability.js','knowledge-map-sync.js','teach-build.js','level-sync.js','lab-dates.js','port-sync.js','dispatch-sync.js','theme-sync.js','gate-sync.js','deploy-sync.js','corpus-sync.js'])await run('check-'+file,'node',['tools/'+file,'check'],hub,false);
  await run('check-counsel-corpus','node',['scripts/validate.mjs'],counsel,false);
+ await run('check-source-evidence-quantum-link','node',['tools/catalog-evidence.js','verify','--lab',slug],hub,false);
+ await run('check-protection-quantum-link','node',['tools/protection-census.js','--labs',slug,'--json'],hub,false);
+ // This canonical exporter declares its remote scope and pins each downloaded tree.
+ // Do not manufacture .scratch scope files from convenient local clones.
+ if(available.length>=400){
+  failures.push('Canonical depth export repository-list limit400 would truncate the observed account; test invocation remains unread.');
+ }else{
+  const exported=await run('export-remote-test-invocation-sources','node',['tools/depth-audit.js','export'],hub,false);
+  if(exported){
+   await run('check-test-invocation','node',['tools/test-invocation.js','--partial-json'],hub,false);
+   const report=JSON.parse(read(path.join(out,'check-test-invocation.log')));
+   writeJSON(path.join(out,'test-invocation-report.json'),report);
+   insist(report.sources?.[slug]===requested[slug],'Test invocation did not inspect the reviewed Quantum Link source commit');
+   insist(report.scope?.complete&&report.scan?.complete&&report.checked>0,'Test invocation did not complete its declared scope');
+   const ownFindings=(report.findings||[]).filter(row=>row.lab===slug);
+   const ownUnread=(report.undetermined||[]).filter(row=>row.lab===slug);
+   insist(!ownFindings.length&&!ownUnread.length,'Quantum Link has uninvoked or undetermined tests');
+   console.log('TEST_INVOCATION_QUANTUM_LINK '+JSON.stringify({commit:report.sources[slug],complete:true,findings:ownFindings,undetermined:ownUnread,fleetFindings:report.findings.length,fleetUndetermined:report.undetermined.length}));
+  }
+ }
+
  insist(sha256(read(path.join(hub,'tools/catalog-exhibits.json')))===exhibitHash,'Unrelated exhibit pins changed');
 }catch(error){failures.push(error.message);console.error(error.stack||error.message);}
 finally{
