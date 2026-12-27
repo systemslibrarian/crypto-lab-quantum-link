@@ -4,7 +4,7 @@ Prepared December 26, 2026 (America/New_York).
 
 ## Revision described
 
-**Implementation commit:** [21d83fa84fcca3acdd7076e9e07d8d16e0d44e1b](https://github.com/systemslibrarian/crypto-lab-quantum-link/commit/21d83fa84fcca3acdd7076e9e07d8d16e0d44e1b).
+**Implementation commit:** [8984d9d3ca8fd6900a5dbb7c396b27ed01fdb2db](https://github.com/systemslibrarian/crypto-lab-quantum-link/commit/8984d9d3ca8fd6900a5dbb7c396b27ed01fdb2db).
 
 This document is added in a documentation-only child of that implementation commit. Its application source is the implementation revision above. GitHub Actions tests the document's commit; the served page's build-commit metadata and `deployment.json` identify the actual live release.
 
@@ -24,7 +24,7 @@ The accepted work is review sections **0, 2, 4, and question (c) of section 5**,
 | Reconciliation | Four passes, adaptive blocks, lookback, actual two-sided parity accounting, fixed-cap padding and cap-overrun refusal |
 | Messages | Real UTF-8 XOR, independently calculated Bob decryption, fresh segment consumption, atomic oversized-message refusal, old-pad retirement on setting changes |
 | Prediction | Cap-doubling question and specific feedback; larger-block forecast curve and exact table; correct explanations earn learning milestones |
-| Verification | 20 preserved tests, 24 model tests, 2 bibliography tests, 28 browser cases, and 5 source mutation probes |
+| Verification | 20 preserved tests, 25 model tests, 2 bibliography tests, 28 browser cases, and 5 source mutation probes |
 | Publishing | Full gate on push/PR/dispatch, grouped dependency updates, gated auto-merge, explicit post-merge deploy dispatch, served-asset verification |
 
 The assumed-entropy slider, separate 32-bit tag and 32-bit margin are removed. Zero key is a correct protocol outcome with an explanation and a concrete next action. There is no raw-key fallback.
@@ -91,7 +91,7 @@ Further derivations, limitations and reproducible settings: [accuracy-findings.m
 
 ## Verification and deployment
 
-The authority is [Publish Quantum Link to Pages](https://github.com/systemslibrarian/crypto-lab-quantum-link/actions/workflows/deploy.yml). It requires all ordinary tests and all five mutation probes before publication. The current explicit-quota revision requires its own full run; the previous candidate's browser gate stopped deployment at a shared disclosure-helper defect, which has been corrected.
+The authority is [Publish Quantum Link to Pages](https://github.com/systemslibrarian/crypto-lab-quantum-link/actions/workflows/deploy.yml). It requires all ordinary tests and all five mutation probes before publication. The explicit-quota candidate [d75db15](https://github.com/systemslibrarian/crypto-lab-quantum-link/commit/d75db15ecc65443b7301fb8ddea5a640eacd527e) passed the entire application gate and served-byte verification in [run 52036085242](https://github.com/systemslibrarian/crypto-lab-quantum-link/actions/runs/52036085242): 20 original tests, 26 then-current unit tests, 28 browser cases and all five mutations. This revision adds one target-range regression and precise non-DOI citation wording; its full rerun is required.
 
 The negative-claim test independently repeats successful extraction and delivery in two browser contexts from the public settings and replay seed, then requires the visible statement that these reproducible bits have no real secrecy. Removing that statement must fail the owning test.
 
@@ -103,7 +103,7 @@ After publication, `scripts/live-check.mjs` checks the served commit and deploym
 
 All six reference records remain. Crossref verified the three DOI records. Three sources match actual Master Catalog identifiers: **ARX-1407.3257v2**, **TP421**, and **CL30894**; the other records retain null IDs with precise search notes rather than invented matches. Source metadata contains no private Drive links. The complete review-sheet searches found no Quantum Link entries.
 
-Catalog registration is being prepared using the hub's canonical generators. Generated port/dispatch registries must not be hand-edited. The current application uses port **4800**, strict binding and a served-lab identity assertion. External registry and fleet completion are reported explicitly in the template table until their actual evidence exists.
+Catalog registration is being prepared using the hub's canonical generators in a read-only, isolated full-fleet Actions job. The temporary preparation workflow makes no commits, pushes or ref changes. Root reviews its candidate files before any compare-and-swap update. Generated port/dispatch registries must not be hand-edited. The current application uses port **4800**, strict binding and a served-lab identity assertion. External registry and fleet completion are reported explicitly in the template table until their actual evidence exists.
 
 ## Current master-template compliance
 
