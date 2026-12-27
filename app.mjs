@@ -402,7 +402,9 @@ function renderManual() {
   const ket = basis === 'Z' ? (event.aliceBit ? '|1⟩' : '|0⟩') : (event.aliceBit ? '|−⟩' : '|+⟩');
   set('physics-state', state.manualStage >= 1 ? 'Prepared state: ' + ket + '. ' + step[1] : step[1]);
   set('physics-probabilities', state.manualStage >= 2 ? 'P(0) = ' + pct(1 - pOne, 0) + ' · P(1) = ' + pct(pOne, 0) : 'Choose Bob’s basis to expose the measurement probabilities.');
-  set('physics-result', state.manualStage >= 3 ? 'Observed bit: ' + event.bobBit + (same ? '. Compatible bases: retain before sampling.' : '. Incompatible bases: discard.') : 'Outcome is hidden until the measurement step.');
+  const bobIsZ = event.bobBasis === 0 || event.bobBasis === 'Z';
+  const collapsed = bobIsZ ? (event.bobBit ? '|1⟩' : '|0⟩') : (event.bobBit ? '|−⟩' : '|+⟩');
+  set('physics-result', state.manualStage >= 3 ? 'Observed bit: ' + event.bobBit + '. Post-measurement state: ' + collapsed + (same ? '. Compatible bases: retain before sampling.' : '. Incompatible bases: discard.') : 'Outcome is hidden until the measurement step.');
   if ($('photon-back')) $('photon-back').disabled = state.manualStage === 0;
   if ($('photon-next')) $('photon-next').disabled = state.manualStage === manualStages.length - 1;
   drawBench(event, true);

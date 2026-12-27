@@ -202,8 +202,10 @@ test('the same public seed and settings reproduce the photon records exactly', a
   await page.locator('#experiment-seed').fill('qa-replay-identical');
   await page.locator('#new-run').click();
   await page.locator('#finish-run').click();
+  await page.getByText('Instructor view', { exact: true }).click();
+  await expect(page.locator('#ledger-body')).toBeVisible();
   const snapshot = async () => ({
-    rows: await page.locator('#ledger-body').innerText(),
+    rows: await page.locator('#ledger-body').innerText({ timeout: 5000 }),
     detected: await page.locator('#count-detected').innerText(),
     sifted: await page.locator('#count-sifted').innerText(),
     sampled: await page.locator('#count-sampled').innerText(),
