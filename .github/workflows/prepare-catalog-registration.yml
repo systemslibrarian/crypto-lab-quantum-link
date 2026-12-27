@@ -1,62 +1,102 @@
-name: Prepare Quantum Link catalog registration
+name: Read saved catalog preparation
 
 on:
   push:
     branches: [main]
-    paths:
-      - .github/workflows/prepare-catalog-registration.yml
-      - tools/prepare-catalog-registration.mjs
+    paths: [.github/workflows/prepare-catalog-registration.yml]
   workflow_dispatch:
     inputs:
-      catalog_ref:
-        description: Reviewed current crypto-lab main SHA
+      artifact_id:
+        description: Completed preparation artifact from this repository
+        type: string
         required: true
-        default: c5406b540a0c7e1d2d9c784601bef3cdc8e020d6
-      counsel_ref:
-        description: Reviewed current crypto-counsel main SHA
-        required: true
-        default: 27e5a0c23a288bfa2c489acc575b3ff2a066b163
+        default: '17947526820'
 
-# Preparation only: no repository writes, ref updates, commits or deployments.
+# Retrieval only: the original failed or successful check result is preserved.
 permissions:
   contents: read
-
-concurrency:
-  group: catalog-registration-${{ github.ref }}
-  cancel-in-progress: false
+  actions: read
 
 jobs:
-  prepare:
+  manifest:
     runs-on: ubuntu-latest
-    # This temporary full-fleet metadata preparation is not an application gate.
-    # The app publication, test and dependency-merge gates remain capped at15min.
-    timeout-minutes: 45
-    env:
-      GH_TOKEN: ${{ github.token }}
-      CATALOG_REF: ${{ inputs.catalog_ref || 'c5406b540a0c7e1d2d9c784601bef3cdc8e020d6' }}
-      COUNSEL_REF: ${{ inputs.counsel_ref || '27e5a0c23a288bfa2c489acc575b3ff2a066b163' }}
-      LAB_REF: ${{ github.sha }}
-      CI: true
+    timeout-minutes: 5
     steps:
-      - name: Read the triggering implementation
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Set up Node
-        uses: actions/setup-node@v7
+      - name: Download the immutable completed preparation artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ inputs.artifact_id || '17947526820' }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/catalog-preparation.zip"
+          unzip -q "$RUNNER_TEMP/catalog-preparation.zip" -d "$RUNNER_TEMP/saved-catalog-preparation"
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - name: Parse the preparation script
-        run: node --check tools/prepare-catalog-registration.mjs
-      - name: Prepare and check isolated metadata candidates
-        run: node tools/prepare-catalog-registration.mjs
-      - name: Preserve complete candidates, diffs, snapshots and check logs
-        if: always()
-        uses: actions/upload-artifact@v7
+      - name: Read the saved manifest and failure evidence
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const dir = path.join(process.env.RUNNER_TEMP, 'saved-catalog-preparation');
+          const file = path.join(dir, 'manifest.json');
+          if (!fs.existsSync(file)) {
+            const fallback = path.join(dir, 'failure.json');
+            if (fs.existsSync(fallback)) console.log('REGISTRATION_FAILURE ' + fs.readFileSync(fallback, 'utf8'));
+            throw new Error('The saved preparation did not produce a manifest.');
+          }
+          const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
+          console.log('ORIGINAL_PREPARATION_STATUS ' + manifest.status);
+          console.log('REGISTRATION_MANIFEST ' + JSON.stringify(manifest));
+          for (const check of manifest.checks.filter(check => check.code !== 0)) {
+            const log = path.resolve(dir, check.log);
+            if (!log.startsWith(dir + path.sep)) throw new Error('Invalid diagnostic path.');
+            console.log('FAILED_CHECK_LOG ' + JSON.stringify({label:check.label,code:check.code,content:fs.readFileSync(log,'utf8').slice(-14000)}));
+          }
+          console.log('Retrieval only. This workflow does not rerun or convert the original preparation result.');
+          NODE
+  candidates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    env:
+      EXPORT_SHARD: ${{ matrix.shard }}
+    steps:
+      - name: Download the immutable completed preparation artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ inputs.artifact_id || '17947526820' }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/catalog-preparation.zip"
+          unzip -q "$RUNNER_TEMP/catalog-preparation.zip" -d "$RUNNER_TEMP/saved-catalog-preparation"
+      - uses: actions/setup-node@v7
         with:
-          name: quantum-link-catalog-registration-${{ github.sha }}
-          path: registration-output/
-          if-no-files-found: error
-          retention-days: 14
+          node-version: 24
+      - name: Read and verify one bounded candidate shard
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const {createHash} = require('node:crypto');
+          const dir = path.join(process.env.RUNNER_TEMP, 'saved-catalog-preparation');
+          const manifest = JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'),'utf8'));
+          const shard = Number(process.env.EXPORT_SHARD);
+          if (!Number.isInteger(shard) || shard < 0 || shard > 7) throw new Error('Invalid shard.');
+          let ordinal = 0, emitted = 0;
+          for (const file of manifest.files) {
+            if (!['crypto-lab','crypto-counsel'].includes(file.repo)) throw new Error('Unexpected candidate repository.');
+            const source = path.resolve(dir,'files',file.repo,file.path);
+            if (!source.startsWith(path.join(dir,'files',file.repo)+path.sep)) throw new Error('Candidate path escaped the artifact.');
+            const bytes = fs.readFileSync(source);
+            if (bytes.length !== file.bytes || createHash('sha256').update(bytes).digest('hex') !== file.sha256) throw new Error('Candidate integrity mismatch: '+file.path);
+            const encoded = bytes.toString('base64');
+            for (let start=0,part=0; start<encoded.length; start+=24000,part++,ordinal++) {
+              if (ordinal % 8 !== shard) continue;
+              emitted++;
+              console.log('REGISTRATION_FILE '+JSON.stringify({repo:file.repo,path:file.path,part,last:start+24000>=encoded.length,content:encoded.slice(start,start+24000)}));
+            }
+          }
+          console.log('CANDIDATE_SHARD_COMPLETE '+JSON.stringify({shard,emitted,totalChunks:ordinal,files:manifest.files.length,originalStatus:manifest.status}));
+          NODE
