@@ -93,7 +93,9 @@ function showTab(tab:Tab, focus=false, historyMode:'replace'|'push'|'none'='repl
     target.tabIndex=active ? 0 : -1;
   }
   text('guide-status','Stage '+(tabs.indexOf(tab)+1)+' of '+tabs.length+' · '+el('tab-'+tab).textContent?.replace(/^\s*\d+\s*/,''));
-  if (focus) el('tab-'+tab).focus();
+  if (focus) el('tab-'+tab).focus({preventScroll:full});
+  // With every stage on the page, choosing one brings it into view.
+  if (full && historyMode==='push') el(panelId(tab)).scrollIntoView({block:'start'});
 }
 function pause():void {
   if (state.timer !== null) clearInterval(state.timer);

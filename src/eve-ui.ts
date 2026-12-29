@@ -110,7 +110,7 @@ export function mountEveExhibit():EveExhibit {
     const eve=pair.links[actual],rows=eve.notebook,sifted=rows.filter(row=>row.sifted);
     const matches=sifted.filter(row=>row.basis===row.aliceBasis).length;
     const changed=sifted.filter(row=>row.bobChanged).length;
-    text('eve-totals','Eve measured '+fmt(rows.length)+' photons. On '+fmt(eve.run.counts.sifted)+' sifted detections: observed QBER '+pct(eve.run.qber)+' versus prediction '+pct(pair.scenario.eveFraction/4)+'; Eve’s basis matched Alice’s on '+fmt(matches)+' sifted events ('+pct(eve.run.counts.sifted?matches/eve.run.counts.sifted:null)+') versus prediction '+pct(pair.scenario.eveFraction/2)+'. Bob’s bit changed on '+fmt(changed)+' intercepted sifted events. Notebook predictions are expectations, not exact per-seed quotas.');
+    text('eve-totals','Eve measured '+fmt(rows.length)+' photons. On '+fmt(eve.run.counts.sifted)+' sifted detections ('+fmt(eve.run.counts.sampled)+' of them X tests): observed X-test QBER '+pct(eve.run.qber)+' versus prediction '+pct(pair.scenario.eveFraction/4)+'; Eve’s basis matched Alice’s on '+fmt(matches)+' sifted events ('+pct(eve.run.counts.sifted?matches/eve.run.counts.sifted:null)+') versus prediction '+pct(pair.scenario.eveFraction/2)+'. Bob’s bit changed on '+fmt(changed)+' intercepted sifted events. Notebook predictions are expectations, not exact per-seed quotas.');
     el('eve-totals').hidden=false;
     text('eve-notebook-caption','Revealed Eve link · '+fmt(rows.length)+' intercepted photons; showing up to 250 instructor rows.');
     const body=el('eve-notebook-body');

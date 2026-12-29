@@ -38,7 +38,7 @@ These choices belong to this application; they are not additional claims made by
 - The Wilson interval describes the independent-noise exercise. It is not used in place of the theorem's deviation term.
 - Trace display is bounded; complete parity accounting is retained. Packed GF(2) Toeplitz multiplication matches the scalar reference.
 
-The two-sided Cascade cap makes the asymptotic positive-key ceiling approximately **6%**, rather than approximately **11%** for one-way correction at the Shannon limit. With n = k, a **5%** tolerance gives zero key at every target size the lab supports. These are consequences of this conservative accounting, not physical claims that BB84 or Cascade cannot work above those rates. The Noisy link preset’s 4% noise therefore reaches zero key without changing the accounting to a one-sided count.
+The two-sided Cascade cap makes the asymptotic positive-key ceiling approximately **6%**, rather than approximately **11%** for one-way correction at the Shannon limit. With n = k and the default 10⁻⁶ security setting, a **5%** tolerance gives zero key below about 23,000 bits and only about 125 bits at the lab’s 25,000-bit limit. These are consequences of this conservative accounting, not physical claims that BB84 or Cascade cannot work above those rates. At the lab’s default block size, the Noisy link preset’s 4% noise therefore reaches zero key without changing the accounting to a one-sided count.
 
 ## Intercept-resend and indistinguishability
 
@@ -122,7 +122,7 @@ The shared Pyodide transport rejects request 1,025 because its request-history s
 
 For a random Z/X measurement, Eve matches Alice’s basis with probability 1/2 and otherwise guesses correctly with probability 1/2, so expected recovery is **75%**. An independent normalized binomial-weight calculation gives **P(Binomial(1000, 0.75) ≥ 800) = 0.000108980198808879528799729936119466177470…**, whose reciprocal is **9,175.9788560646453…**. The supplied “about 1 in 9,000” is therefore correct as a rough statement; the more precise wording is **about 1 in 9,176**.
 
-At 22.5°, Eve’s result agrees with either a Z or X preparation with probability **cos²(22.5°) = 0.8535533905932737**, or **85.355%**. Returning that result is the worked strategy. Resending 22.5° for result 0 or 112.5° for result 1 gives Bob a matching-basis error with probability **sin²(22.5°) = 25%**. The same 25% expected disturbance applies to random Z/X with matching-outcome resends. Neither expectation is substituted for an observed game result.
+At 22.5°, Eve’s result agrees with either a Z or X preparation with probability **cos²(22.5°) = 0.8535533905932737**, or **85.355%**. Returning that result is the worked strategy. Resending 22.5° for result 0 or 112.5° for result 1 gives Bob a matching-basis error with probability **2·cos²(22.5°)·sin²(22.5°) = 25%**, averaged over her right and wrong results. The same 25% expected disturbance applies to random Z/X with matching-outcome resends. Neither expectation is substituted for an observed game result.
 
 ## Code and verification map
 

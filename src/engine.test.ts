@@ -402,3 +402,11 @@ test('unequal fixed quotas set the Table I basis probabilities before transmissi
   assert.ok(run.remainingIndices.every(id => run.events[id].aliceBasis === 'Z'));
   assert.ok(run.sampledIndices.every(id => run.events[id].aliceBasis === 'X'));
 });
+test('the 5% tolerance figures printed on the page follow from the budget', () => {
+  // The page says: at n = k, Q = 5% and epsilon 1e-6, no key below about 23,000
+  // bits, and about 125 bits at the lab's largest block.
+  const at = (n: number) => projectKey({n,k:n,qTol:.05}).budget.outputLength;
+  for (const n of [900,7372,15000,23000,23136]) assert.equal(at(n),0);
+  assert.ok(at(23137) > 0);
+  assert.equal(at(25000),125);
+});

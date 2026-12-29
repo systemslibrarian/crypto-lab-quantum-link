@@ -267,6 +267,16 @@ test('all-stages view is opt-in and hidden panels return to being genuinely hidd
   await expect(page.locator('#challenge')).toBeHidden();
 });
 
+test('with all stages shown, choosing a stage brings that stage into view', async ({ page }) => {
+  await visit(page);
+  await page.locator('#view-full').check();
+  await page.locator('#tab-message').click();
+  await expect(page.locator('#tab-message')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#panel-message')).toBeInViewport();
+  await page.locator('#tab-photon').click();
+  await expect(page.locator('#panel-photon')).toBeInViewport();
+});
+
 test('sample count, mismatches, QBER and Wilson interval agree across UI and exported data', async ({ page }) => {
   await visit(page);
   await configureBatch(page, { cap: 4096, n: 921, k: 921, seed: 'qa-observed-statistics', noise: 1 });

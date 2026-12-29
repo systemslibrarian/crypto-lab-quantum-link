@@ -57,9 +57,9 @@ const exercise: StudentExercise<number[]> = {
     source: 'async function attack(_oracle) { return new Uint8Array(1000); }',
     pythonSource: solution,
     title: 'Measure halfway between Z and X',
-    prediction: 'Expected accuracy 85.355%; the fixed-seed browser check wins 10 of 10 fresh games.',
+    prediction: 'Expected accuracy 85.355%; the browser test wins 10 of 10 fresh games.',
     explanation:
-      'A measurement at 22.5° has the same overlap with every Z and X state: Eve’s outcome equals Alice’s bit with probability cos²(22.5°) ≈ 0.853553. She returns that outcome and resends 22.5° for result 0 or 112.5° for result 1. For either outcome, Bob’s matching-basis measurement disagrees with Alice with probability sin²(22.5°) = 25%. Randomly choosing Z or X instead gives only 75% accuracy: P(Binomial(1000, 0.75) ≥ 800) = 0.0001089801988088795…, approximately one win in 9,176 games. The win depends on correct recovery, not on the caused QBER.',
+      'A measurement at 22.5° has the same overlap with every Z and X state: Eve’s outcome equals Alice’s bit with probability cos²(22.5°) ≈ 0.853553. She returns that outcome and resends 22.5° for result 0 or 112.5° for result 1. Averaged over her right and wrong results, Bob’s matching-basis measurement disagrees with Alice with probability 2·cos²(22.5°)·sin²(22.5°) = 25%. Randomly choosing Z or X instead gives only 75% accuracy: P(Binomial(1000, 0.75) ≥ 800) = 0.0001089801988088795…, approximately one win in 9,176 games. The win depends on correct recovery, not on the caused QBER.',
   },
   createGame: () => createEveRecoveryChallenge(),
 };
