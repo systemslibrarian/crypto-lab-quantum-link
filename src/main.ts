@@ -281,7 +281,7 @@ function renderLedger():void {
       if (index===0) {
         const control=document.createElement('button'); control.type='button';control.textContent=value;
         control.setAttribute('aria-label',value+': inspect pulse');
-        control.addEventListener('click',()=>{pause();state.selected=event.id;state.mode='batch';renderBench();renderLedger();showTab('photon',true);});
+        control.addEventListener('click',()=>{pause();state.selected=event.id;state.mode='batch';renderBench();renderLedger();showTab('photon',true,'push');});
         cell.append(control);
       } else cell.textContent=value;
       row.append(cell);
@@ -640,7 +640,7 @@ button('run-experiment').addEventListener('click',()=>void beginRun());
 button('run-batch').addEventListener('click',()=>void beginRun());
 button('photon-next').addEventListener('click',()=>{if(state.manual){state.manualStage=Math.min(4,state.manualStage+1);renderBench();}});
 button('photon-back').addEventListener('click',()=>{if(state.manual){state.manualStage=Math.max(0,state.manualStage-1);renderBench();}});
-button('return-batch').addEventListener('click',()=>{state.mode='batch';renderBench();showTab('experiment',true);});
+button('return-batch').addEventListener('click',()=>{state.mode='batch';renderBench();showTab('experiment',true,'push');});
 button('play-toggle').addEventListener('click',play);
 button('next-photon').addEventListener('click',()=>reveal(state.revealed+1));
 button('finish-run').addEventListener('click',()=>{if(state.run)reveal(state.run.events.length);});
@@ -661,8 +661,9 @@ button('check-scaling').addEventListener('click',checkScaling);
 button('download-report').addEventListener('click',downloadReport);
 el('message-input').addEventListener('input',()=>{renderMessage();renderRecommendation();renderButtons();});
 button('recommend-signals').addEventListener('click',()=>{
-  const data=button('recommend-signals').dataset;if(!data.signals || !data.n || !data.k)return;
-  select('pulse-count').value=data.signals;input('key-target').value=data.n;input('test-target').value=data.k;settingsChanged();showTab('experiment',true);
+  // A copy: settingsChanged() works out the next suggestion and rewrites the button's own values.
+  const data={...button('recommend-signals').dataset};if(!data.signals || !data.n || !data.k)return;
+  select('pulse-count').value=data.signals;input('key-target').value=data.n;input('test-target').value=data.k;settingsChanged();showTab('experiment',true,'push');
   text('run-status','Larger block selected: n = '+fmt(Number(data.n))+', k = '+fmt(Number(data.k))+'. Review the fixed settings, then start a new batch. The forecast is not a guaranteed outcome.');
 });
 renderAll();showTab(tabFromHash(),false,'none');

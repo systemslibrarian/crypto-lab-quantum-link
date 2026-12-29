@@ -277,6 +277,21 @@ test('with all stages shown, choosing a stage brings that stage into view', asyn
   await expect(page.locator('#panel-photon')).toBeInViewport();
 });
 
+test('the larger-block suggestion names the sizes it filled in, and brings that stage into view', async ({ page }) => {
+  await visit(page);
+  // The opening block of 900 + 900 gives too short a key, so the lab suggests a larger one.
+  await configureBatch(page, { cap: 4096, n: 900, k: 900, seed: 'qa-larger-block', noise: 1 });
+  await completeBatch(page);
+  await page.locator('#view-full').check();
+  await expect(page.locator('#recommend-signals')).toBeVisible();
+  await page.locator('#recommend-signals').click();
+  const n = Number(await page.locator('#key-target').inputValue());
+  const k = Number(await page.locator('#test-target').inputValue());
+  expect(n).toBeGreaterThan(900);
+  await expect(page.locator('#run-status')).toContainText(`n = ${n.toLocaleString('en-US')}, k = ${k.toLocaleString('en-US')}.`);
+  await expect(page.locator('#panel-experiment')).toBeInViewport();
+});
+
 test('sample count, mismatches, QBER and Wilson interval agree across UI and exported data', async ({ page }) => {
   await visit(page);
   await configureBatch(page, { cap: 4096, n: 921, k: 921, seed: 'qa-observed-statistics', noise: 1 });
